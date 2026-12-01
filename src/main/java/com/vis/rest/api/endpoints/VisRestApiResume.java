@@ -111,6 +111,17 @@ public class VisRestApiResume implements VisOpenApiResume{
 	}
 
 	/**
+	 * The job postings of the current week whose search found the resume. Delegates to the matching service.
+	 * @param sessionValues the request body with the values of the session
+	 * @return the response body
+	 */
+	@GetMapping("/job-postings")
+	public Map<String, Object> getJobPostings(@RequestBody Map<String, Object> sessionValues) {
+		Map<String, Object> result = VisServiceResume.GetJobPostings.execute(sessionValues);
+		return result;
+	}
+
+	/**
 	 * Registers the interest of the candidate in a position: the resume goes to the recruiter at the next full hour.
 	 * Delegates to the matching service.
 	 * @param sessionValues the request body with the values of the session and the id of the position

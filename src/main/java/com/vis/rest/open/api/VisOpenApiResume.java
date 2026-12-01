@@ -238,6 +238,32 @@ public interface VisOpenApiResume {
 	Map<String, Object> getPositions(@RequestBody Map<String, Object> sessionValues);
 
 	/**
+	 * The job postings of the current week whose search found the resume.
+	 * @param sessionValues the request body with the values of the session
+	 * @return the response body
+	 */
+	@Operation(
+		summary = "List the job postings of the week that found the resume",
+		description = "When does it occur? When the logged-in candidate opens the tab \"Vagas publicadas\" of the screen \"Minhas vagas\" "
+			+ "(Meus dados, ?tab=posts). "
+			+ "What does it do? Answers, read by id with no query, the job postings saved by the support team (/salvarVaga) in the current "
+			+ "week (Sunday to Saturday, the Brazilian rule) whose search of resumes found the resume: the group of the resume in the week "
+			+ "(vis_virtual_resume_job_posting_week). Answers year and week (the year of the week and its number) and jobPostings, the newest "
+			+ "first, each one with description (the text of the job posting), timestamp (the moment of its saving, in milliseconds) and id."
+			+ "<br/><br/><b>Path variables:</b><ul>"
+			+ "<li><b>email</b> – Required. The logged-in candidate's e-mail.</li>"
+			+ "</ul>"
+	)
+	@ApiResponses({
+		@ApiResponse(responseCode = "200", description = "The job postings of the week, possibly none."),
+		@ApiResponse(responseCode = "301", description = "The resume of the candidate is inactive."),
+		@ApiResponse(responseCode = "401", description = "No valid login."),
+		@ApiResponse(responseCode = "404", description = "The candidate has no active resume."),
+	})
+	@GetMapping("/job-postings")
+	Map<String, Object> getJobPostings(@RequestBody Map<String, Object> sessionValues);
+
+	/**
 	 * Registers the interest of the candidate in a position: their resume goes to the recruiter in the next full hour.
 	 * @param sessionValues the request body with the values of the session and the id of the position
 	 * @return the response body
