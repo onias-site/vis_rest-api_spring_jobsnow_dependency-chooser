@@ -7,7 +7,9 @@ import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.autoconfigure.mongo.MongoAutoConfiguration;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
+import org.springframework.web.servlet.HandlerMapping;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.web.servlet.config.annotation.EnableWebMvc;
@@ -31,6 +33,7 @@ import com.ccp.rest.api.spring.exceptions.handler.CcpRestApiExceptionHandlerSpri
 import com.ccp.rest.api.spring.response.CcpRestApiSessionValuesRemoverSpring;
 import com.ccp.rest.api.spring.openapi.CcpMissingPathParamsCustomizer;
 import com.ccp.rest.api.spring.servlet.filters.CcpCorsAndMethodsFilter;
+import com.ccp.rest.api.spring.servlet.filters.CcpUnknownRouteFilter;
 import com.ccp.rest.api.spring.servlet.filters.CcpDbCallsLogFilter;
 import com.ccp.rest.api.spring.servlet.filters.CcpPutSessionValuesAndExecuteTaskFilter;
 import org.springframework.core.Ordered;
@@ -167,6 +170,22 @@ public class VisRestApiSpringStarter {
 		filterRegistration.setFilter(filter);
 		filterRegistration.addUrlPatterns("/*");
 		filterRegistration.setOrder(Ordered.HIGHEST_PRECEDENCE + 1);
+		return filterRegistration;
+	}
+
+	/**
+	 * Answers with 404 and an empty body, before every filter but the measurements and the CORS, the requests that no
+	 * route of the API handles: the URL scans of the bots ({@code /robots.txt}, {@code /public/.env} and the like).
+	 * @param handlerMappings the handler mappings of the application context
+	 * @return the filter registration
+	 */
+	@Bean
+	public FilterRegistrationBean<CcpUnknownRouteFilter> unknownRouteFilter(ObjectProvider<HandlerMapping> handlerMappings) {
+		FilterRegistrationBean<CcpUnknownRouteFilter> filterRegistration = new FilterRegistrationBean<>();
+		CcpUnknownRouteFilter filter = new CcpUnknownRouteFilter(handlerMappings);
+		filterRegistration.setFilter(filter);
+		filterRegistration.addUrlPatterns("/*");
+		filterRegistration.setOrder(Ordered.HIGHEST_PRECEDENCE + 2);
 		return filterRegistration;
 	}
 
