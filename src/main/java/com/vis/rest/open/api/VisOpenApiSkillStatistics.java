@@ -80,6 +80,48 @@ public interface VisOpenApiSkillStatistics {
 	Map<String, Object> getMonthsOfTheSkill(@PathVariable("seniority") String seniority, @PathVariable("ddd") Integer ddd, @RequestParam("skill") String skill);
 
 	/**
+	 * The months of a skill in every region and seniority.
+	 * @param skill the {@code skill} query parameter
+	 * @return the response body
+	 */
+	@Operation(
+		summary = "The months of a skill in every region and seniority",
+		description = "When does it occur? When the user picks a skill in the panel of the evolution of the skills of the screen of statistics of the skills. "
+			+ "What does it do? Returns the months that have positions with the skill, whatever their region and seniority, each one as a JSON text with its year, month and total. No login is needed."
+			+ "<br/><br/><b>Query parameters:</b><ul>"
+			+ "<li><b>skill</b> – Required. The skill, in any case, which goes here because a name may have characters that a path does not accept.</li>"
+			+ "</ul>"
+	)
+	@ApiResponses({
+		@ApiResponse(content = {
+			@Content(schema = @Schema(example = "{\"skill\": \"JAVA\", \"months\": [\"{\\\"year\\\":2026,\\\"month\\\":11,\\\"total\\\":5}\"]}")) },
+			responseCode = "200",
+			description = "The skill in upper case and its months, in order. With no position, the list is empty."),
+		@ApiResponse(responseCode = "400", description = "The skill is missing."),
+		@ApiResponse(responseCode = "422", description = "Validation error — the skill is empty or longer than 50 characters."),
+	})
+	@GetMapping("/months")
+	Map<String, Object> getMonthsOfTheSkillInAllRegions(@RequestParam("skill") String skill);
+
+	/**
+	 * Every skill of the dictionary.
+	 * @return the response body
+	 */
+	@Operation(
+		summary = "Every skill of the dictionary",
+		description = "When does it occur? When the user opens the panel of the evolution of the skills of the screen of statistics of the skills. "
+			+ "What does it do? Returns every skill the platform knows, in alphabetical order: the options of the autocomplete of the panel. It takes no parameter and no login is needed."
+	)
+	@ApiResponses({
+		@ApiResponse(content = {
+			@Content(schema = @Schema(example = "{\"skills\": [\"JAVA\", \"PYTHON\"]}")) },
+			responseCode = "200",
+			description = "The skills."),
+	})
+	@GetMapping("/names")
+	Map<String, Object> getSkillsOfTheDictionary();
+
+	/**
 	 * The links of the Telegram groups read by the load.
 	 * @return the response body
 	 */

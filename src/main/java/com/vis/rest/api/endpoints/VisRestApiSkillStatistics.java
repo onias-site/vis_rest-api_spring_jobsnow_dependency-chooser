@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.ccp.constants.CcpOtherConstants;
 import com.vis.business.statistics.VisBusinessMonthsOfTheSkill;
+import com.vis.business.statistics.VisBusinessMonthsOfTheSkillInAllRegions;
 import com.vis.business.statistics.VisBusinessSkillsOfTheMonth;
 import com.vis.rest.open.api.VisOpenApiSkillStatistics;
 import com.vis.services.VisServiceSkillStatistics;
@@ -52,6 +53,28 @@ public class VisRestApiSkillStatistics implements VisOpenApiSkillStatistics {
 				.put(VisBusinessMonthsOfTheSkill.Fields.ddd, ddd)
 				.put(VisBusinessMonthsOfTheSkill.Fields.skill, skill);
 		var execute = VisServiceSkillStatistics.GetMonthsOfTheSkill.execute(json.content);
+		return execute;
+	}
+
+	/**
+	 * The months of a skill in every region and seniority. Delegates to the matching service.
+	 * @param skill the {@code skill} query parameter
+	 * @return the response body
+	 */
+	@GetMapping("/months")
+	public Map<String, Object> getMonthsOfTheSkillInAllRegions(@RequestParam("skill") String skill) {
+		var json = CcpOtherConstants.EMPTY_JSON.put(VisBusinessMonthsOfTheSkillInAllRegions.Fields.skill, skill);
+		var execute = VisServiceSkillStatistics.GetMonthsOfTheSkillInAllRegions.execute(json.content);
+		return execute;
+	}
+
+	/**
+	 * Every skill of the dictionary. Delegates to the matching service.
+	 * @return the response body
+	 */
+	@GetMapping("/names")
+	public Map<String, Object> getSkillsOfTheDictionary() {
+		var execute = VisServiceSkillStatistics.GetSkillsOfTheDictionary.execute(CcpOtherConstants.EMPTY_JSON.content);
 		return execute;
 	}
 

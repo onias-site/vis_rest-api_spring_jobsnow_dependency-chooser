@@ -40,6 +40,20 @@ public enum VisSkillStatisticsCacheControl {
 		}
 	},
 
+	/** The months of a skill in every region and seniority include the current month. */
+	getMonthsOfTheSkillInAllRegions {
+		String getHeaderValue(HttpServletRequest request) {
+			return Fields.SHORT.getValue();
+		}
+	},
+
+	/** The skills of the dictionary change with the approvals of the operator. */
+	getSkillsOfTheDictionary {
+		String getHeaderValue(HttpServletRequest request) {
+			return Fields.SHORT.getValue();
+		}
+	},
+
 	/** The groups change only with a reload of the positions. */
 	getTelegramGroups {
 		String getHeaderValue(HttpServletRequest request) {
