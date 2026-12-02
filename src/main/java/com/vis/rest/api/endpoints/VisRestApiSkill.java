@@ -32,4 +32,16 @@ public class VisRestApiSkill implements VisOpenApiSkill {
 		return result;
 	}
 
+	/**
+	 * Why the candidate sees a job posting: the skills of its text the resume has and the ones it lacks. Delegates to the
+	 * matching service.
+	 * @param sessionValues the request body with the text of the job posting and the skills of the resume
+	 * @return the response body
+	 */
+	@PostMapping("/jobPostingComparison")
+	public Map<String, Object> compareTheJobPostingWithTheResume(@RequestBody Map<String, Object> sessionValues){
+		Map<String, Object> result = VisServiceSkills.CompareTheJobPostingWithTheResume.execute(sessionValues);
+		return result;
+	}
+
 }

@@ -56,4 +56,37 @@ public interface VisOpenApiSkill {
 	})
 	@PostMapping("/fromText")
 	Map<String, Object> getSkillsFromText(@RequestBody Map<String, Object> sessionValues);
+
+	/**
+	 * Why the candidate sees a job posting: the skills of its text the resume has and the ones it lacks.
+	 * @param sessionValues the request body
+	 * @return the response body
+	 */
+	@Operation(
+		summary = "Compare the skills of a job posting with the skills of a resume",
+		description = "When does it occur? When the candidate clicks \"Porque vejo esta vaga\" on a job posting of the tab "
+			+ "\"Vagas do linkedin\" of the screen \"Minhas vagas\". "
+			+ "What does it do? Finds the skills of the text with the same search of /skills/fromText and crosses them with the "
+			+ "skills of the resume sent by the screen: a skill of the text the resume has is in common, one it lacks is missing, "
+			+ "unless the resume has one of its parents, which is then in common. Names are compared without the suffix 123, "
+			+ "the case and the spaces of the ends. Reads no record, so it takes no session."
+			+ "<br/><br/><b>Request body fields (JSON):</b><ul>"
+			+ "<li><b>text</b> – Required. The text of the job posting. Allows empty string. Max 100,000 characters.</li>"
+			+ "<li><b>resumeSkills</b> – Required array, at most 1,000 items. The names of the skills of the resume, its own "
+			+ "and the implicit ones. Each one min 1, max 100 characters.</li>"
+			+ "</ul>"
+	)
+	@ApiResponses({
+		@ApiResponse(content = {
+			@Content(schema = @Schema(example = "{"
+				+ "\"commonSkills\": [\"JAVA\", \"SQL\"],"
+				+ "\"missingSkills\": [\"KAFKA\"]"
+				+ "}")) },
+			responseCode = "200",
+			description = "The skills of the job posting the resume has (commonSkills) and the ones it lacks (missingSkills), "
+					+ "each list in the order the skills were found in the text."),
+		@ApiResponse(responseCode = "422", description = "The text or the skills of the resume are missing or invalid."),
+	})
+	@PostMapping("/jobPostingComparison")
+	Map<String, Object> compareTheJobPostingWithTheResume(@RequestBody Map<String, Object> sessionValues);
 }
