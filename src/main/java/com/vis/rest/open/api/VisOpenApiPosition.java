@@ -41,6 +41,7 @@ public interface VisOpenApiPosition {
 			+ "<li><b>contact</b> – Required. List of {type: whatsapp|email|link, value}.</li>"
 			+ "<li><b>spokenLanguage</b>, <b>skill</b>, <b>negotiableClaim</b>, <b>pcd</b>, <b>travel</b> – Optional.</li>"
 			+ "<li><b>mustSendInGroups</b> (default true), <b>frequencyType</b> (none|byTheCandidates|instantly|hourly|daily|weekly, default daily; byTheCandidates: the matching candidates see the position and send their resumes themselves) – Optional.</li>"
+			+ "<li><b>publishingHour</b> (integer from 0 to 23, default 10) – Optional. The hour of the day (America/Sao_Paulo) at which the position is published in the groups when mustSendInGroups is true.</li>"
 			+ "</ul>"
 	)
 	@ApiResponses({
