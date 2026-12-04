@@ -312,7 +312,8 @@ public interface VisOpenApiResume {
 			+ "Elasticsearch), over these filters in the order of their priority: (1) the skills of the resume or the closest to "
 			+ "them, the largest set of them that some resume has; (2) the seniority of the years of experience; (3) the ddds. The "
 			+ "searches go from every filter to the skills alone, leaving out the ddds first and then the seniority, until each "
-			+ "claim has an average. Skills that no resume has give no suggestion. Each suggestion comes with the filters it kept."
+			+ "claim has an average. Skills that no resume has give no suggestion. The resume of the candidate never counts in its "
+			+ "own averages. Each suggestion comes with how many resumes it averaged (cltResumes, pjResumes) and the filters it kept."
 			+ "<br/><br/><b>Path variables:</b><ul>"
 			+ "<li><b>email</b> – Required. The logged-in candidate's e-mail.</li>"
 			+ "</ul>"
@@ -324,9 +325,9 @@ public interface VisOpenApiResume {
 			+ "</ul>"
 	)
 	@ApiResponses({
-		@ApiResponse(content = { @Content(schema = @Schema(example = "{\"cltSuggestion\": 8500, \"cltFilters\": [\"skill\", \"seniority\", \"ddd\"], "
-			+ "\"pjSuggestion\": 12300, \"pjFilters\": [\"skill\", \"seniority\"]}")) }, responseCode = "200",
-			description = "The suggestions and the filters each one kept; a suggestion is absent when no similar profile informed that claim."),
+		@ApiResponse(content = { @Content(schema = @Schema(example = "{\"cltSuggestion\": 8500, \"cltResumes\": 12, \"cltFilters\": [\"skill\", \"seniority\", \"ddd\"], "
+			+ "\"pjSuggestion\": 12300, \"pjResumes\": 5, \"pjFilters\": [\"skill\", \"seniority\"]}")) }, responseCode = "200",
+			description = "The suggestions, how many resumes each one averaged and the filters each one kept; a suggestion is absent when no other similar profile informed that claim."),
 		@ApiResponse(responseCode = "401", description = "No valid login."),
 		@ApiResponse(responseCode = "422", description = "Validation error: no area, an unknown area or ddd, experience out of 0 to 70."),
 	})
