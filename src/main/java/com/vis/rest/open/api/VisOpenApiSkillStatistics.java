@@ -104,6 +104,25 @@ public interface VisOpenApiSkillStatistics {
 	Map<String, Object> getMonthsOfTheSkillInAllRegions(@RequestParam("skill") String skill);
 
 	/**
+	 * The skills named the most in the whole history.
+	 * @return the response body
+	 */
+	@Operation(
+		summary = "The skills named the most in the whole history",
+		description = "When does it occur? When the user opens the screen of statistics of the skills: the panel of the evolution of the skills starts with them. "
+			+ "What does it do? Returns the 10 skills the positions of Telegram asked for the most since the first load, whatever their month, region and seniority, "
+			+ "the most frequent first, each one as a JSON text with its total. It takes no parameter and no login is needed."
+	)
+	@ApiResponses({
+		@ApiResponse(content = {
+			@Content(schema = @Schema(example = "{\"skills\": [\"{\\\"skill\\\":\\\"JAVA\\\",\\\"total\\\":44306}\"]}")) },
+			responseCode = "200",
+			description = "The skills, the most frequent first. With no position, the list is empty."),
+	})
+	@GetMapping("/top")
+	Map<String, Object> getTopSkillsOfTheHistory();
+
+	/**
 	 * Every skill of the dictionary.
 	 * @return the response body
 	 */

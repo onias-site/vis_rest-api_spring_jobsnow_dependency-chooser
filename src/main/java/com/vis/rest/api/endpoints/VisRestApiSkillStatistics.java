@@ -69,6 +69,16 @@ public class VisRestApiSkillStatistics implements VisOpenApiSkillStatistics {
 	}
 
 	/**
+	 * The skills named the most in the whole history. Delegates to the matching service.
+	 * @return the response body
+	 */
+	@GetMapping("/top")
+	public Map<String, Object> getTopSkillsOfTheHistory() {
+		var execute = VisServiceSkillStatistics.GetTopSkillsOfTheHistory.execute(CcpOtherConstants.EMPTY_JSON.content);
+		return execute;
+	}
+
+	/**
 	 * Every skill of the dictionary. Delegates to the matching service.
 	 * @return the response body
 	 */

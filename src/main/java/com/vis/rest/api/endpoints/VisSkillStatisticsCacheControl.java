@@ -47,6 +47,13 @@ public enum VisSkillStatisticsCacheControl {
 		}
 	},
 
+	/** The skills named the most in the whole history change only with a reload of the positions. */
+	getTopSkillsOfTheHistory {
+		String getHeaderValue(HttpServletRequest request) {
+			return Fields.LONG.getValue();
+		}
+	},
+
 	/** The skills of the dictionary change with the approvals of the operator. */
 	getSkillsOfTheDictionary {
 		String getHeaderValue(HttpServletRequest request) {
