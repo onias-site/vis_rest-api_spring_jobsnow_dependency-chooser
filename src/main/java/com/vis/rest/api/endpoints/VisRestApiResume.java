@@ -132,4 +132,15 @@ public class VisRestApiResume implements VisOpenApiResume{
 		Map<String, Object> result = VisServiceResume.RegisterInterestInThePosition.execute(sessionValues);
 		return result;
 	}
+
+	/**
+	 * Suggests the CLT and PJ claims of the resume being filled. Delegates to the matching service.
+	 * @param sessionValues the request body with the values of the session and the values of the resume
+	 * @return the response body
+	 */
+	@PostMapping("/claim-suggestion")
+	public Map<String, Object> suggestClaims(@RequestBody Map<String, Object> sessionValues) {
+		Map<String, Object> result = VisServiceResume.SuggestClaims.execute(sessionValues);
+		return result;
+	}
 }

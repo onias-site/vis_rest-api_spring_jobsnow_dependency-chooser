@@ -297,4 +297,39 @@ public interface VisOpenApiResume {
 	})
 	@PostMapping("/positions/interest")
 	Map<String, Object> registerInterestInThePosition(@RequestBody Map<String, Object> sessionValues);
+
+	/**
+	 * Suggests the CLT and PJ claims of the resume being filled.
+	 * @param sessionValues the request body with the values of the session and the values of the resume
+	 * @return the response body
+	 */
+	@Operation(
+		summary = "Suggest the claims of the resume",
+		description = "When does it occur? When the logged-in candidate clicks \"Sugerir pretensão CLT\" or \"Sugerir pretensão PJ\" in the "
+			+ "form of the resume (screen meus-dados/sobre-mim). "
+			+ "What does it do? Answers the average CLT and PJ claims of the profiles similar to the resume being filled, found by "
+			+ "the search of POST /resume-filter (the groups of jn_grouper of each ddd and area read by id, filtered inside "
+			+ "Elasticsearch), over these filters in the order of their priority: (1) the skills of the resume or the closest to "
+			+ "them, the largest set of them that some resume has; (2) the seniority of the years of experience; (3) the ddds. The "
+			+ "searches go from every filter to the skills alone, leaving out the ddds first and then the seniority, until each "
+			+ "claim has an average. Skills that no resume has give no suggestion. Each suggestion comes with the filters it kept."
+			+ "<br/><br/><b>Path variables:</b><ul>"
+			+ "<li><b>email</b> – Required. The logged-in candidate's e-mail.</li>"
+			+ "</ul>"
+			+ "<b>Body:</b><ul>"
+			+ "<li><b>resumeType</b> – Required. The area of the resume (1 information technology, 2 recruitment and selection, 3 other higher education professions, 4 operational professions).</li>"
+			+ "<li><b>ddd</b> – 1 to 68 ddds of the resume.</li>"
+			+ "<li><b>experience</b> – The years of experience, 0 to 70.</li>"
+			+ "<li><b>skill</b> – The names of the skills of the resume.</li>"
+			+ "</ul>"
+	)
+	@ApiResponses({
+		@ApiResponse(content = { @Content(schema = @Schema(example = "{\"cltSuggestion\": 8500, \"cltFilters\": [\"skill\", \"seniority\", \"ddd\"], "
+			+ "\"pjSuggestion\": 12300, \"pjFilters\": [\"skill\", \"seniority\"]}")) }, responseCode = "200",
+			description = "The suggestions and the filters each one kept; a suggestion is absent when no similar profile informed that claim."),
+		@ApiResponse(responseCode = "401", description = "No valid login."),
+		@ApiResponse(responseCode = "422", description = "Validation error: no area, an unknown area or ddd, experience out of 0 to 70."),
+	})
+	@PostMapping("/claim-suggestion")
+	Map<String, Object> suggestClaims(@RequestBody Map<String, Object> sessionValues);
 }
