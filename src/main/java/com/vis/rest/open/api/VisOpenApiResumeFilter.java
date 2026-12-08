@@ -64,13 +64,13 @@ public interface VisOpenApiResumeFilter {
 			+ "What does it do? Reads the filters of the id in vis_resume_filter, one read by id, so the screen fills them in. "
 			+ "With the e-mail too (the link shared with the text of the position), the filters and the text that e-mail shared with them (vis_resume_filter_description) are read in one union all, and the text goes back in description; the screen fills its field in and shows the skills found in it. "
 			+ "An e-mail that is not valid is ignored, as if the link had none."
-			+ "<br/><br/><b>Path variables:</b><ul><li><b>id</b> – Required. The id the search of the filters answered.</li></ul>"
+			+ "<br/><br/><b>Path variables:</b><ul><li><b>id</b> – Required. The id the search of the filters answered, optionally followed by _ and the SHA-1 of the contact of a job posting (the filters are read by the part before the _, the text by the whole id, since 2026-12-08).</li></ul>"
 			+ "<b>Query parameters:</b><ul><li><b>email</b> – Optional. The e-mail of the user who shared the link with the text of the position.</li></ul>"
 	)
 	@ApiResponses({
 		@ApiResponse(content = { @Content(schema = @Schema(example = "{\"resumeType\": 1, \"ddd\": [11, 21], \"seniority\": [\"pleno\"], \"description\": \"Desenvolvedor Java com Spring Boot...\"}")) }, responseCode = "200", description = "The filters, as the screen sent them to the search, plus description when the e-mail of the link shared a text with them."),
 		@ApiResponse(responseCode = "404", description = "No filters of this id: they expired with their hour or never existed. The screen does nothing."),
-		@ApiResponse(responseCode = "422", description = "Validation error — an id that is not hexadecimal or longer than 40 characters."),
+		@ApiResponse(responseCode = "422", description = "Validation error — an id that is not hexadecimal (or two hexadecimal parts joined by _) or longer than 83 characters."),
 	})
 	@GetMapping("/resume-filter/{id}")
 	Map<String, Object> getResumeFilter(@PathVariable("id") String id, @RequestParam(value = "email", required = false) String email);
