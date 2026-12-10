@@ -122,6 +122,18 @@ public class VisRestApiResume implements VisOpenApiResume{
 	}
 
 	/**
+	 * The rankings of the resumes by views and by job postings, only for a logged-in user. Delegates to the matching
+	 * service.
+	 * @param sessionValues the request body with the values of the session
+	 * @return the response body
+	 */
+	@GetMapping("/rankings")
+	public Map<String, Object> getRankings(@RequestBody Map<String, Object> sessionValues) {
+		Map<String, Object> result = VisServiceResume.GetRankings.execute(sessionValues);
+		return result;
+	}
+
+	/**
 	 * Registers the interest of the candidate in a position: the resume goes to the recruiter at the next full hour.
 	 * Delegates to the matching service.
 	 * @param sessionValues the request body with the values of the session and the id of the position

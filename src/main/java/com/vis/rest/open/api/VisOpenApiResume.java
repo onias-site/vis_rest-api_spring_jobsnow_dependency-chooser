@@ -266,6 +266,34 @@ public interface VisOpenApiResume {
 	Map<String, Object> getJobPostings(@RequestBody Map<String, Object> sessionValues);
 
 	/**
+	 * The rankings of the resumes by views and by job postings.
+	 * @param sessionValues the request body with the values of the session
+	 * @return the response body
+	 */
+	@Operation(
+		summary = "The rankings of the resumes by views and by job postings",
+		description = "When does it occur? When the logged-in user opens the screen \"Rankings\" (Meus dados). "
+			+ "What does it do? Reads by id, in a single round trip, the two single groups of totals of the active resumes: views, how many "
+			+ "recruiters viewed each resume, and jobPostings, how many job postings of the support bot found each resume. Each row has the key "
+			+ "(the readable LinkedIn address when its viewing is allowed, otherwise the id of the resume, which reveals nothing of its owner), "
+			+ "the total and whether the key is a LinkedIn address, from the greatest total to the smallest. Inactive resumes are left out. "
+			+ "Only for a logged-in user."
+			+ "<br/><br/><b>Path variables:</b><ul>"
+			+ "<li><b>email</b> – Required. The logged-in user's e-mail.</li>"
+			+ "</ul>"
+	)
+	@ApiResponses({
+		@ApiResponse(content = {
+			@Content(schema = @Schema(example = "{\"views\": [{\"key\": \"https://www.linkedin.com/in/someone\", \"total\": 12, \"linkedin\": true}, "
+					+ "{\"key\": \"-1a2b3c\", \"total\": 5, \"linkedin\": false}], \"jobPostings\": [{\"key\": \"-1a2b3c\", \"total\": 40, \"linkedin\": false}]}")) },
+			responseCode = "200",
+			description = "The two rankings; a ranking with no resume is an empty list."),
+		@ApiResponse(responseCode = "401", description = "No valid login."),
+	})
+	@GetMapping("/rankings")
+	Map<String, Object> getRankings(@RequestBody Map<String, Object> sessionValues);
+
+	/**
 	 * Registers the interest of the candidate in a position: their resume goes to the recruiter in the next full hour.
 	 * @param sessionValues the request body with the values of the session and the id of the position
 	 * @return the response body

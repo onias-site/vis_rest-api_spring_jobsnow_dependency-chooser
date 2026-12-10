@@ -73,27 +73,4 @@ public interface VisOpenApiResumeStatistics {
 	})
 	@GetMapping("/totals")
 	Map<String, Object> getResumeTotals();
-
-	/**
-	 * The rankings of the resumes by views and by job postings.
-	 * @return the response body
-	 */
-	@Operation(
-		summary = "The rankings of the resumes by views and by job postings",
-		description = "When does it occur? When the user opens the screen My resume > Rankings. "
-			+ "What does it do? Reads by id, in a single round trip, the two single groups of totals of the active resumes: views, how many "
-			+ "recruiters viewed each resume, and jobPostings, how many job postings of the support bot found each resume. Each row has the key "
-			+ "(the readable LinkedIn address when its viewing is allowed, otherwise the id of the resume, which reveals nothing of its owner), "
-			+ "the total and whether the key is a LinkedIn address, from the greatest total to the smallest. Inactive resumes are left out. "
-			+ "No login is needed."
-	)
-	@ApiResponses({
-		@ApiResponse(content = {
-			@Content(schema = @Schema(example = "{\"views\": [{\"key\": \"https://www.linkedin.com/in/someone\", \"total\": 12, \"linkedin\": true}, "
-					+ "{\"key\": \"-1a2b3c\", \"total\": 5, \"linkedin\": false}], \"jobPostings\": [{\"key\": \"-1a2b3c\", \"total\": 40, \"linkedin\": false}]}")) },
-			responseCode = "200",
-			description = "The two rankings; a ranking with no resume is an empty list."),
-	})
-	@GetMapping("/rankings")
-	Map<String, Object> getResumeRankings();
 }
