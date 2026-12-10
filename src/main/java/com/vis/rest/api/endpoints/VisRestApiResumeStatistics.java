@@ -41,4 +41,15 @@ public class VisRestApiResumeStatistics implements VisOpenApiResumeStatistics {
 		var execute = VisServiceResumeStatistics.GetResumeTotals.execute(noInput);
 		return execute;
 	}
+
+	/**
+	 * The rankings of the resumes by views and by job postings. Delegates to the matching service.
+	 * @return the response body
+	 */
+	@GetMapping("/rankings")
+	public Map<String, Object> getResumeRankings() {
+		var noInput = CcpOtherConstants.EMPTY_JSON.content;
+		var execute = VisServiceResumeStatistics.GetResumeRankings.execute(noInput);
+		return execute;
+	}
 }
