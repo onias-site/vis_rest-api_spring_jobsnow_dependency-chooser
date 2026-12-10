@@ -85,6 +85,8 @@ public interface VisOpenApiResume {
 			description = "Resume saved successfully."),
 		@ApiResponse(responseCode = "400",
 			description = "Validation error — one or more required fields are missing or contain invalid values."),
+		@ApiResponse(responseCode = "409",
+			description = "The LinkedIn address is already used by the resume of another e-mail: a LinkedIn address belongs to a single resume. Nothing is saved."),
 		@ApiResponse(responseCode = "429",
 			description = "The candidate already updated the resume in the last 24 hours: one update a day (inserting a resume has no limit)."),
 	})
