@@ -296,6 +296,35 @@ public interface VisOpenApiResume {
 	Map<String, Object> getRankings(@RequestBody Map<String, Object> sessionValues);
 
 	/**
+	 * Compares the skills of a resume of the rankings with the resume of the user.
+	 * @param sessionValues the request body with the values of the session
+	 * @param key the key of the row of the ranking
+	 * @return the response body
+	 */
+	@Operation(
+		summary = "Compare the skills of a resume of the rankings with mine",
+		description = "When does it occur? When the logged-in user clicks \"Ver diferença para o meu cv\" in a row of the screen "
+			+ "\"Rankings deste mês\" (Meus dados). "
+			+ "What does it do? Reads, by id, the active resume of the row (its id in vis_resume or its LinkedIn address, while the address "
+			+ "is in vis_allow_linkedin_viewing) and the active resume of the user, and answers three lists of skills, each one in alphabetical "
+			+ "order: onlyInTheRankedResume, onlyInMyResume and inBothResumes."
+			+ "<br/><br/><b>Path variables:</b><ul>"
+			+ "<li><b>email</b> – Required. The logged-in user's e-mail.</li>"
+			+ "</ul>"
+			+ "<b>Query parameters:</b><ul>"
+			+ "<li><b>key</b> – Required. The key of the row of the ranking.</li>"
+			+ "</ul>"
+	)
+	@ApiResponses({
+		@ApiResponse(content = { @Content(schema = @Schema(example = "{\"onlyInTheRankedResume\": [\"KOTLIN\"], \"onlyInMyResume\": [\"PYTHON\"], \"inBothResumes\": [\"JAVA\"]}")) }, responseCode = "200", description = "The three lists of skills."),
+		@ApiResponse(responseCode = "301", description = "The resume of the user is inactive."),
+		@ApiResponse(responseCode = "401", description = "No valid login."),
+		@ApiResponse(responseCode = "404", description = "The user has no resume, or the key is of no active resume (or of a LinkedIn address not allowed)."),
+	})
+	@GetMapping("/rankings/skills-difference")
+	Map<String, Object> getSkillsDifference(@RequestBody Map<String, Object> sessionValues, @RequestParam("key") String key);
+
+	/**
 	 * Shows the LinkedIn address of the resume in the rankings.
 	 * @param sessionValues the request body with the values of the session
 	 * @return the response body

@@ -16,6 +16,7 @@ import com.jn.json.fields.validation.JnJsonCommonsFields;
 import com.vis.business.resume.VisBusinessResumeViewersOfTheMonth;
 import com.vis.rest.open.api.VisOpenApiResume;
 import com.vis.services.VisServiceResume;
+import com.vis.json.fields.validation.VisJsonFieldsRankedResumeKey;
 
 
 
@@ -130,6 +131,20 @@ public class VisRestApiResume implements VisOpenApiResume{
 	@GetMapping("/rankings")
 	public Map<String, Object> getRankings(@RequestBody Map<String, Object> sessionValues) {
 		Map<String, Object> result = VisServiceResume.GetRankings.execute(sessionValues);
+		return result;
+	}
+
+	/**
+	 * Compares the skills of a resume of the rankings with the resume of the user. Delegates to the matching service.
+	 * @param sessionValues the request body with the values of the session
+	 * @param key the key of the row of the ranking
+	 * @return the response body
+	 */
+	@GetMapping("/rankings/skills-difference")
+	public Map<String, Object> getSkillsDifference(@RequestBody Map<String, Object> sessionValues, @RequestParam("key") String key) {
+		CcpJsonRepresentation session = new CcpJsonRepresentation(sessionValues);
+		CcpJsonRepresentation json = session.put(VisJsonFieldsRankedResumeKey.key, key);
+		Map<String, Object> result = VisServiceResume.GetSkillsDifference.execute(json.content);
 		return result;
 	}
 
