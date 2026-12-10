@@ -134,6 +134,28 @@ public class VisRestApiResume implements VisOpenApiResume{
 	}
 
 	/**
+	 * Shows the LinkedIn address of the resume in the rankings. Delegates to the matching service.
+	 * @param sessionValues the request body with the values of the session
+	 * @return the response body
+	 */
+	@PostMapping("/linkedin-viewing")
+	public Map<String, Object> allowLinkedinViewing(@RequestBody Map<String, Object> sessionValues) {
+		Map<String, Object> result = VisServiceResume.AllowLinkedinViewing.execute(sessionValues);
+		return result;
+	}
+
+	/**
+	 * Hides the LinkedIn address of the resume in the rankings. Delegates to the matching service.
+	 * @param sessionValues the request body with the values of the session
+	 * @return the response body
+	 */
+	@DeleteMapping("/linkedin-viewing")
+	public Map<String, Object> disallowLinkedinViewing(@RequestBody Map<String, Object> sessionValues) {
+		Map<String, Object> result = VisServiceResume.DisallowLinkedinViewing.execute(sessionValues);
+		return result;
+	}
+
+	/**
 	 * Registers the interest of the candidate in a position: the resume goes to the recruiter at the next full hour.
 	 * Delegates to the matching service.
 	 * @param sessionValues the request body with the values of the session and the id of the position

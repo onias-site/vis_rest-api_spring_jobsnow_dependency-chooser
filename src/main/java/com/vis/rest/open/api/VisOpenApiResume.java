@@ -277,7 +277,9 @@ public interface VisOpenApiResume {
 			+ "recruiters viewed each resume, and jobPostings, how many job postings of the support bot found each resume. Each row has the key "
 			+ "(the readable LinkedIn address when its viewing is allowed, otherwise the id of the resume, which reveals nothing of its owner), "
 			+ "the total and whether the key is a LinkedIn address, from the greatest total to the smallest. Inactive resumes are left out. "
-			+ "Only for a logged-in user."
+			+ "Also answers mine: the LinkedIn address of the active resume of the user (linkedinAddress), whether it is shown in the rankings "
+			+ "(linkedinAllowed), whether the user has an active resume (active) and, for each ranking, its position (from 1; 0 when it is not "
+			+ "there) and total. Only for a logged-in user."
 			+ "<br/><br/><b>Path variables:</b><ul>"
 			+ "<li><b>email</b> – Required. The logged-in user's e-mail.</li>"
 			+ "</ul>"
@@ -292,6 +294,54 @@ public interface VisOpenApiResume {
 	})
 	@GetMapping("/rankings")
 	Map<String, Object> getRankings(@RequestBody Map<String, Object> sessionValues);
+
+	/**
+	 * Shows the LinkedIn address of the resume in the rankings.
+	 * @param sessionValues the request body with the values of the session
+	 * @return the response body
+	 */
+	@Operation(
+		summary = "Show my LinkedIn address in the rankings",
+		description = "When does it occur? When the logged-in user checks \"exibir meu endereço linkedin para quem for ver estes rankings\" "
+			+ "on the screen \"Rankings\" (Meus dados). "
+			+ "What does it do? Puts the LinkedIn address of the active resume of the user in vis_allow_linkedin_viewing, asynchronously: from "
+			+ "then on the rankings show the address in place of the id of the resume, keeping its totals."
+			+ "<br/><br/><b>Path variables:</b><ul>"
+			+ "<li><b>email</b> – Required. The logged-in user's e-mail.</li>"
+			+ "</ul>"
+	)
+	@ApiResponses({
+		@ApiResponse(content = { @Content(schema = @Schema(example = "{}")) }, responseCode = "200", description = "The address will be shown."),
+		@ApiResponse(responseCode = "301", description = "The resume of the user is inactive."),
+		@ApiResponse(responseCode = "401", description = "No valid login."),
+		@ApiResponse(responseCode = "404", description = "The user has no resume."),
+	})
+	@PostMapping("/linkedin-viewing")
+	Map<String, Object> allowLinkedinViewing(@RequestBody Map<String, Object> sessionValues);
+
+	/**
+	 * Hides the LinkedIn address of the resume in the rankings.
+	 * @param sessionValues the request body with the values of the session
+	 * @return the response body
+	 */
+	@Operation(
+		summary = "Hide my LinkedIn address in the rankings",
+		description = "When does it occur? When the logged-in user unchecks \"exibir meu endereço linkedin para quem for ver estes rankings\" "
+			+ "on the screen \"Rankings\" (Meus dados). "
+			+ "What does it do? Takes the LinkedIn address of the active resume of the user out of vis_allow_linkedin_viewing, asynchronously: "
+			+ "from then on the rankings show the id of the resume, which reveals nothing of its owner, keeping its totals."
+			+ "<br/><br/><b>Path variables:</b><ul>"
+			+ "<li><b>email</b> – Required. The logged-in user's e-mail.</li>"
+			+ "</ul>"
+	)
+	@ApiResponses({
+		@ApiResponse(content = { @Content(schema = @Schema(example = "{}")) }, responseCode = "200", description = "The address will be hidden."),
+		@ApiResponse(responseCode = "301", description = "The resume of the user is inactive."),
+		@ApiResponse(responseCode = "401", description = "No valid login."),
+		@ApiResponse(responseCode = "404", description = "The user has no resume."),
+	})
+	@DeleteMapping("/linkedin-viewing")
+	Map<String, Object> disallowLinkedinViewing(@RequestBody Map<String, Object> sessionValues);
 
 	/**
 	 * Registers the interest of the candidate in a position: their resume goes to the recruiter in the next full hour.
