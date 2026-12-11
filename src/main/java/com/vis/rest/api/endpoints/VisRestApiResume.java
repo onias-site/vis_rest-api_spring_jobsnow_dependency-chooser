@@ -192,4 +192,26 @@ public class VisRestApiResume implements VisOpenApiResume{
 		Map<String, Object> result = VisServiceResume.SuggestClaims.execute(sessionValues);
 		return result;
 	}
+
+	/**
+	 * Saves a job posting posted by the user on the screen of the rankings. Delegates to the matching service.
+	 * @param sessionValues the request body with the values of the session and the text of the job posting
+	 * @return the response body
+	 */
+	@PostMapping("/job-postings")
+	public Map<String, Object> saveJobPosting(@RequestBody Map<String, Object> sessionValues) {
+		Map<String, Object> result = VisServiceResume.SaveJobPosting.execute(sessionValues);
+		return result;
+	}
+
+	/**
+	 * Reports a job posting as fake. Delegates to the matching service.
+	 * @param sessionValues the request body with the values of the session, the job posting and why
+	 * @return the response body
+	 */
+	@PostMapping("/job-postings/report")
+	public Map<String, Object> reportJobPosting(@RequestBody Map<String, Object> sessionValues) {
+		Map<String, Object> result = VisServiceResume.ReportJobPosting.execute(sessionValues);
+		return result;
+	}
 }

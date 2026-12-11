@@ -408,6 +408,71 @@ public interface VisOpenApiResume {
 	Map<String, Object> registerInterestInThePosition(@RequestBody Map<String, Object> sessionValues);
 
 	/**
+	 * Saves a job posting posted by the user on the screen of the rankings.
+	 * @param sessionValues the request body with the values of the session and the text of the job posting
+	 * @return the response body
+	 */
+	@Operation(
+		summary = "Post a job posting",
+		description = "When does it occur? When the logged-in user confirms \"Salvar post de vaga\" in \"Como influenciar neste ranking?\" "
+			+ "on the screen \"Rankings deste mês\" (Meus dados). "
+			+ "What does it do? Saves the text in vis_job_posting, almost as the command /salvarVaga of the support bot does: "
+			+ "asynchronously, its queue finds the skills of the text and the resumes that best answer it, which count in the ranking "
+			+ "of the resumes that most receive job postings. The text must have from 100 to 3400 characters and its contact must be "
+			+ "a link (not an e-mail, a WhatsApp or a phone); a text that is only an e-mail registers no recruiter. The job posting keeps "
+			+ "the SHA-1 of the e-mail of who posted it: if a report against it is accepted by the support, the job posting is deleted "
+			+ "and the user cannot post for the month (vis_job_posting_locked)."
+			+ "<br/><br/><b>Path variables:</b><ul>"
+			+ "<li><b>email</b> – Required. The logged-in user's e-mail.</li>"
+			+ "</ul>"
+			+ "<b>Body:</b><ul>"
+			+ "<li><b>description</b> – Required. The text of the job posting, from 100 to 3400 characters, with the link to apply.</li>"
+			+ "</ul>"
+	)
+	@ApiResponses({
+		@ApiResponse(content = { @Content(schema = @Schema(example = "{}")) }, responseCode = "200", description = "The job posting was received and will be saved in a moment."),
+		@ApiResponse(responseCode = "400", description = "The text does not have from 100 to 3400 characters."),
+		@ApiResponse(responseCode = "401", description = "No valid login."),
+		@ApiResponse(responseCode = "422", description = "The contact of the text is not a link."),
+		@ApiResponse(responseCode = "429", description = "A job posting of the user was found fake this month: they cannot post until the month ends."),
+	})
+	@PostMapping("/job-postings")
+	Map<String, Object> saveJobPosting(@RequestBody Map<String, Object> sessionValues);
+
+	/**
+	 * Reports a job posting as fake.
+	 * @param sessionValues the request body with the values of the session, the job posting and why
+	 * @return the response body
+	 */
+	@Operation(
+		summary = "Report a job posting as fake",
+		description = "When does it occur? When the logged-in user confirms \"Confirmar denuncia\" on a job posting of the tab "
+			+ "\"Posts\" of the screen \"Minhas vagas\" (Meus dados). "
+			+ "What does it do? Saves the report in vis_job_posting_report, which sends the support operator the ticket "
+			+ "/verificarDenunciaDeVagaFalsa: the operator opens the link of the job posting and confirms the report (the job posting is "
+			+ "deleted, with its children in jn_grouper and its counts in the rankings, and who posted it cannot post for the month), "
+			+ "denies it (who reported cannot report for the month) or finds it inconclusive (nobody is restricted). Only a job posting "
+			+ "whose contact is a link may be reported. Reporting the same job posting again changes nothing."
+			+ "<br/><br/><b>Path variables:</b><ul>"
+			+ "<li><b>email</b> – Required. The logged-in user's e-mail.</li>"
+			+ "</ul>"
+			+ "<b>Body:</b><ul>"
+			+ "<li><b>postId</b> – Required. The postId of the job posting, as GET /resume/{email}/job-postings answers it.</li>"
+			+ "<li><b>type</b> – Required. expiredJob (posted more than 24 hours after it was opened) or invalidLink.</li>"
+			+ "</ul>"
+	)
+	@ApiResponses({
+		@ApiResponse(content = { @Content(schema = @Schema(example = "{}")) }, responseCode = "200", description = "The report was received."),
+		@ApiResponse(responseCode = "400", description = "The postId or the type is not valid."),
+		@ApiResponse(responseCode = "401", description = "No valid login."),
+		@ApiResponse(responseCode = "404", description = "The job posting no longer exists."),
+		@ApiResponse(responseCode = "422", description = "The contact of the job posting is not a link."),
+		@ApiResponse(responseCode = "429", description = "A report of the user was found wrong this month: they cannot report until the month ends."),
+	})
+	@PostMapping("/job-postings/report")
+	Map<String, Object> reportJobPosting(@RequestBody Map<String, Object> sessionValues);
+
+	/**
 	 * Suggests the CLT and PJ claims of the resume being filled.
 	 * @param sessionValues the request body with the values of the session and the values of the resume
 	 * @return the response body
