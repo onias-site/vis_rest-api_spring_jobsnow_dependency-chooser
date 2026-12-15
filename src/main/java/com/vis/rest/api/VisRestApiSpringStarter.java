@@ -29,7 +29,9 @@ import com.ccp.implementations.mensageria.sender.gcp.pubsub.CcpGcpPubSubMensager
 import com.ccp.implementations.password.mindrot.CcpMindrotPasswordHandler;
 import com.ccp.local.testings.implementations.CcpLocalInstances;
 import com.ccp.local.testings.implementations.cache.CcpLocalCacheInstances;
+import com.ccp.especifications.cache.CcpCacheFailureTolerant;
 import com.ccp.rest.api.spring.exceptions.handler.CcpRestApiExceptionHandlerSpring;
+import com.ccp.rest.api.spring.exceptions.handler.CcpRestApiRecordHandledError;
 import com.ccp.rest.api.spring.response.CcpRestApiSessionValuesRemoverSpring;
 import com.ccp.rest.api.spring.openapi.CcpMissingPathParamsCustomizer;
 import com.ccp.rest.api.spring.servlet.filters.CcpCorsAndMethodsFilter;
@@ -90,6 +92,7 @@ public class VisRestApiSpringStarter {
 		);
 
 		CcpRestApiExceptionHandlerSpring.genericExceptionHandler = new JnBusinessSaveApiError(JnApiOrigins.vis);
+		CcpCacheFailureTolerant.failureHandler = CcpRestApiRecordHandledError.INSTANCE;
 		SpringApplication.run(VisRestApiSpringStarter.class, args);
 	}
 	
