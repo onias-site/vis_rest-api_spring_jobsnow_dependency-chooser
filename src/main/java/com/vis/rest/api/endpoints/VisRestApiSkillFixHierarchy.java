@@ -27,7 +27,7 @@ public class VisRestApiSkillFixHierarchy implements VisOpenApiSkillFixHierarchy 
 	 */
 	@PostMapping
 	public Map<String, Object> saveHierarchyFixSuggestion(@RequestBody Map<String, Object> sessionValues){
-		Map<String, Object> result = VisServiceSkillFixHierarchy.FixSkillHierarchy.execute(sessionValues);
+		Map<String, Object> result = VisServiceSkillFixHierarchy.FixSkillHierarchy.executeFromTheEndpoint(sessionValues);
 		return result;
 	}
 
@@ -38,7 +38,7 @@ public class VisRestApiSkillFixHierarchy implements VisOpenApiSkillFixHierarchy 
 	 */
 	@DeleteMapping
 	public Map<String, Object> deleteHierarchyFixSuggestion(@RequestBody Map<String, Object> sessionValues){
-		Map<String, Object> result = VisServiceSkillFixHierarchy.DeleteSkillFixHierarchy.execute(sessionValues);
+		Map<String, Object> result = VisServiceSkillFixHierarchy.DeleteSkillFixHierarchy.executeFromTheEndpoint(sessionValues);
 		return result;
 	}
 
@@ -49,7 +49,7 @@ public class VisRestApiSkillFixHierarchy implements VisOpenApiSkillFixHierarchy 
 	 */
 	@PostMapping("/search")
 	public Map<String, Object> getHierarchyFixSuggestion(@RequestBody Map<String, Object> sessionValues){
-		Map<String, Object> result = VisServiceSkillFixHierarchy.GetSkillFixHierarchy.execute(sessionValues);
+		Map<String, Object> result = VisServiceSkillFixHierarchy.GetSkillFixHierarchy.executeFromTheEndpoint(sessionValues);
 		return result;
 	}
 

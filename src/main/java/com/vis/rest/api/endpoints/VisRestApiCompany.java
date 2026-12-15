@@ -33,7 +33,7 @@ public class VisRestApiCompany implements VisOpenApiCompany {
 					.put(VisServiceCompany.FieldsToSearchCompaniesByTheirFirstThreeInitials.search, search)
 				;
 		
-		var execute = VisServiceCompany.SearchCompaniesByTheirFirstThreeInitials.execute(json.content);
+		var execute = VisServiceCompany.SearchCompaniesByTheirFirstThreeInitials.executeFromTheEndpoint(json.content);
 		
 		return execute;
 	}

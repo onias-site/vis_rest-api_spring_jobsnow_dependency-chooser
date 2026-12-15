@@ -28,7 +28,7 @@ public class VisRestApiSkill implements VisOpenApiSkill {
 	@PostMapping("/fromText")
 	public Map<String, Object> getSkillsFromText(@RequestBody Map<String, Object> sessionValues){
 		// no cache of the response: the words of the skills are in memory (VisSkillDictionary), renewed by version
-		Map<String, Object> result = VisServiceSkills.GetSkillsFromText.execute(sessionValues);
+		Map<String, Object> result = VisServiceSkills.GetSkillsFromText.executeFromTheEndpoint(sessionValues);
 		return result;
 	}
 
@@ -40,7 +40,7 @@ public class VisRestApiSkill implements VisOpenApiSkill {
 	 */
 	@PostMapping("/jobPostingComparison")
 	public Map<String, Object> compareTheJobPostingWithTheResume(@RequestBody Map<String, Object> sessionValues){
-		Map<String, Object> result = VisServiceSkills.CompareTheJobPostingWithTheResume.execute(sessionValues);
+		Map<String, Object> result = VisServiceSkills.CompareTheJobPostingWithTheResume.executeFromTheEndpoint(sessionValues);
 		return result;
 	}
 

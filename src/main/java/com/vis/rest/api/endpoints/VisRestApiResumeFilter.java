@@ -1,5 +1,7 @@
 package com.vis.rest.api.endpoints;
 
+import com.vis.business.resume.filter.VisBusinessSaveTheResumeFilterDescription;
+import com.vis.business.resume.filter.VisBusinessSearchResumesByTheFilter;
 import java.util.Map;
 
 import org.springframework.web.bind.annotation.GetMapping;
@@ -14,7 +16,6 @@ import com.ccp.constants.CcpOtherConstants;
 import com.ccp.decorators.CcpJsonRepresentation;
 import com.vis.business.resume.filter.VisBusinessGetTheResumeFilter;
 import com.vis.rest.open.api.VisOpenApiResumeFilter;
-import com.vis.services.VisServiceResumeFilter;
 
 /**
  * REST controller for the search of resumes by filters at path {@code /resume-filter} (screen "Currículos - Buscar" and
@@ -26,7 +27,7 @@ public class VisRestApiResumeFilter implements VisOpenApiResumeFilter {
 
 	@PostMapping("/resume-filter")
 	public Map<String, Object> searchResumes(@RequestBody Map<String, Object> filters) {
-		Map<String, Object> result = VisServiceResumeFilter.SearchResumes.execute(filters);
+		Map<String, Object> result = VisBusinessSearchResumesByTheFilter.INSTANCE.executeFromTheEndpoint(filters);
 		return result;
 	}
 
@@ -37,17 +38,17 @@ public class VisRestApiResumeFilter implements VisOpenApiResumeFilter {
 		CcpJsonRepresentation json = CcpOtherConstants.EMPTY_JSON.put(VisBusinessGetTheResumeFilter.Fields.id, id);
 		boolean withoutTheEmail = email == null;
 		if(withoutTheEmail) {
-			Map<String, Object> result = VisServiceResumeFilter.GetResumeFilter.execute(json.content);
+			Map<String, Object> result = VisBusinessGetTheResumeFilter.INSTANCE.executeFromTheEndpoint(json.content);
 			return result;
 		}
 		CcpJsonRepresentation jsonWithTheEmail = json.put(VisBusinessGetTheResumeFilter.Fields.email, email);
-		Map<String, Object> result = VisServiceResumeFilter.GetResumeFilter.execute(jsonWithTheEmail.content);
+		Map<String, Object> result = VisBusinessGetTheResumeFilter.INSTANCE.executeFromTheEndpoint(jsonWithTheEmail.content);
 		return result;
 	}
 
 	@PostMapping("/recruiter/{email}/resume-filter-description")
 	public Map<String, Object> saveResumeFilterDescription(@RequestBody Map<String, Object> sessionValues) {
-		Map<String, Object> result = VisServiceResumeFilter.SaveResumeFilterDescription.execute(sessionValues);
+		Map<String, Object> result = VisBusinessSaveTheResumeFilterDescription.INSTANCE.executeFromTheEndpoint(sessionValues);
 		return result;
 	}
 }

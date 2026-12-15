@@ -1,5 +1,11 @@
 package com.vis.rest.api.endpoints;
 
+import com.vis.business.resume.VisBusinessSuggestTheClaims;
+import com.vis.business.position.VisBusinessRegisterInterestInThePosition;
+import com.vis.business.resume.VisBusinessCompareTheSkillsWithTheRankedResume;
+import com.vis.business.resume.VisBusinessResumeRankings;
+import com.vis.business.job.posting.VisBusinessJobPostingsOfTheResume;
+import com.vis.business.position.VisBusinessPositionsOfTheResume;
 import java.util.Map;
 
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -36,7 +42,7 @@ public class VisRestApiResume implements VisOpenApiResume{
 	@PostMapping("/language/{language}")
 	public Map<String, Object> save(@RequestBody Map<String, Object> sessionValues) {
 
-		Map<String, Object> result = VisServiceResume.Save.execute(sessionValues);
+		Map<String, Object> result = VisServiceResume.Save.executeFromTheEndpoint(sessionValues);
 
 		return result;
 	}
@@ -49,7 +55,7 @@ public class VisRestApiResume implements VisOpenApiResume{
 	@DeleteMapping("/language/{language}")
 	public Map<String, Object> delete(@RequestBody Map<String, Object> sessionValues){
 		
-		Map<String, Object> result = VisServiceResume.Delete.execute(sessionValues);
+		Map<String, Object> result = VisServiceResume.Delete.executeFromTheEndpoint(sessionValues);
 
 		return result;
 	}
@@ -62,7 +68,7 @@ public class VisRestApiResume implements VisOpenApiResume{
 	@DeleteMapping("/language/{language}/status")
 	public Map<String, Object> changeStatus(@RequestBody Map<String, Object> sessionValues){
 		
-		Map<String, Object> result = VisServiceResume.ChangeStatus.execute(sessionValues);
+		Map<String, Object> result = VisServiceResume.ChangeStatus.executeFromTheEndpoint(sessionValues);
 
 		return result;
 	}
@@ -80,7 +86,7 @@ public class VisRestApiResume implements VisOpenApiResume{
 		// the language of the screen, for the warning of the LinkedIn address confirmed as invalid; Portuguese when absent
 		CcpJsonRepresentation json = session.put(JnJsonCommonsFields.language, language);
 		
-		Map<String, Object> result = VisServiceResume.GetData.execute(json.content);
+		Map<String, Object> result = VisServiceResume.GetData.executeFromTheEndpoint(json.content);
 
 		return result;
 	}
@@ -96,7 +102,7 @@ public class VisRestApiResume implements VisOpenApiResume{
 	public Map<String, Object> getViewersOfTheMonth(@RequestBody String sessionValues, @PathVariable("month") String month) {
 		CcpJsonRepresentation session = new CcpJsonRepresentation(sessionValues);
 		CcpJsonRepresentation json = session.put(VisBusinessResumeViewersOfTheMonth.Fields.month, month);
-		Map<String, Object> result = VisServiceResume.GetViewersOfTheMonth.execute(json.content);
+		Map<String, Object> result = VisBusinessResumeViewersOfTheMonth.INSTANCE.executeFromTheEndpoint(json.content);
 		return result;
 	}
 
@@ -107,7 +113,7 @@ public class VisRestApiResume implements VisOpenApiResume{
 	 */
 	@GetMapping("/positions")
 	public Map<String, Object> getPositions(@RequestBody Map<String, Object> sessionValues) {
-		Map<String, Object> result = VisServiceResume.GetPositions.execute(sessionValues);
+		Map<String, Object> result = VisBusinessPositionsOfTheResume.INSTANCE.executeFromTheEndpoint(sessionValues);
 		return result;
 	}
 
@@ -118,7 +124,7 @@ public class VisRestApiResume implements VisOpenApiResume{
 	 */
 	@GetMapping("/job-postings")
 	public Map<String, Object> getJobPostings(@RequestBody Map<String, Object> sessionValues) {
-		Map<String, Object> result = VisServiceResume.GetJobPostings.execute(sessionValues);
+		Map<String, Object> result = VisBusinessJobPostingsOfTheResume.INSTANCE.executeFromTheEndpoint(sessionValues);
 		return result;
 	}
 
@@ -130,7 +136,7 @@ public class VisRestApiResume implements VisOpenApiResume{
 	 */
 	@GetMapping("/rankings")
 	public Map<String, Object> getRankings(@RequestBody Map<String, Object> sessionValues) {
-		Map<String, Object> result = VisServiceResume.GetRankings.execute(sessionValues);
+		Map<String, Object> result = VisBusinessResumeRankings.INSTANCE.executeFromTheEndpoint(sessionValues);
 		return result;
 	}
 
@@ -144,7 +150,7 @@ public class VisRestApiResume implements VisOpenApiResume{
 	public Map<String, Object> getSkillsDifference(@RequestBody Map<String, Object> sessionValues, @RequestParam("key") String key) {
 		CcpJsonRepresentation session = new CcpJsonRepresentation(sessionValues);
 		CcpJsonRepresentation json = session.put(VisJsonFieldsRankedResumeKey.key, key);
-		Map<String, Object> result = VisServiceResume.GetSkillsDifference.execute(json.content);
+		Map<String, Object> result = VisBusinessCompareTheSkillsWithTheRankedResume.INSTANCE.executeFromTheEndpoint(json.content);
 		return result;
 	}
 
@@ -155,7 +161,7 @@ public class VisRestApiResume implements VisOpenApiResume{
 	 */
 	@PostMapping("/linkedin-viewing")
 	public Map<String, Object> allowLinkedinViewing(@RequestBody Map<String, Object> sessionValues) {
-		Map<String, Object> result = VisServiceResume.AllowLinkedinViewing.execute(sessionValues);
+		Map<String, Object> result = VisServiceResume.AllowLinkedinViewing.executeFromTheEndpoint(sessionValues);
 		return result;
 	}
 
@@ -166,7 +172,7 @@ public class VisRestApiResume implements VisOpenApiResume{
 	 */
 	@DeleteMapping("/linkedin-viewing")
 	public Map<String, Object> disallowLinkedinViewing(@RequestBody Map<String, Object> sessionValues) {
-		Map<String, Object> result = VisServiceResume.DisallowLinkedinViewing.execute(sessionValues);
+		Map<String, Object> result = VisServiceResume.DisallowLinkedinViewing.executeFromTheEndpoint(sessionValues);
 		return result;
 	}
 
@@ -178,7 +184,7 @@ public class VisRestApiResume implements VisOpenApiResume{
 	 */
 	@PostMapping("/positions/interest")
 	public Map<String, Object> registerInterestInThePosition(@RequestBody Map<String, Object> sessionValues) {
-		Map<String, Object> result = VisServiceResume.RegisterInterestInThePosition.execute(sessionValues);
+		Map<String, Object> result = VisBusinessRegisterInterestInThePosition.INSTANCE.executeFromTheEndpoint(sessionValues);
 		return result;
 	}
 
@@ -189,7 +195,7 @@ public class VisRestApiResume implements VisOpenApiResume{
 	 */
 	@PostMapping("/claim-suggestion")
 	public Map<String, Object> suggestClaims(@RequestBody Map<String, Object> sessionValues) {
-		Map<String, Object> result = VisServiceResume.SuggestClaims.execute(sessionValues);
+		Map<String, Object> result = VisBusinessSuggestTheClaims.INSTANCE.executeFromTheEndpoint(sessionValues);
 		return result;
 	}
 
@@ -200,7 +206,7 @@ public class VisRestApiResume implements VisOpenApiResume{
 	 */
 	@PostMapping("/job-postings")
 	public Map<String, Object> saveJobPosting(@RequestBody Map<String, Object> sessionValues) {
-		Map<String, Object> result = VisServiceResume.SaveJobPosting.execute(sessionValues);
+		Map<String, Object> result = VisServiceResume.SaveJobPosting.executeFromTheEndpoint(sessionValues);
 		return result;
 	}
 
@@ -211,7 +217,7 @@ public class VisRestApiResume implements VisOpenApiResume{
 	 */
 	@PostMapping("/job-postings/report")
 	public Map<String, Object> reportJobPosting(@RequestBody Map<String, Object> sessionValues) {
-		Map<String, Object> result = VisServiceResume.ReportJobPosting.execute(sessionValues);
+		Map<String, Object> result = VisServiceResume.ReportJobPosting.executeFromTheEndpoint(sessionValues);
 		return result;
 	}
 }

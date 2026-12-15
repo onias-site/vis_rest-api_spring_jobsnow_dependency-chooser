@@ -27,7 +27,7 @@ public class VisRestApiSkillSuggestion implements VisOpenApiSkillSuggestion {
 	 */
 	@PostMapping
 	public Map<String, Object> saveSkillSuggestion(@RequestBody Map<String, Object> sessionValues){
-		Map<String, Object> result = VisServiceSkillSuggestion.SuggestSkill.execute(sessionValues);
+		Map<String, Object> result = VisServiceSkillSuggestion.SuggestSkill.executeFromTheEndpoint(sessionValues);
 		return result;
 	}
 
@@ -38,7 +38,7 @@ public class VisRestApiSkillSuggestion implements VisOpenApiSkillSuggestion {
 	 */
 	@DeleteMapping
 	public Map<String, Object> deleteSkillSuggestion(@RequestBody Map<String, Object> sessionValues){
-		Map<String, Object> result = VisServiceSkillSuggestion.DeleteSkillSuggestion.execute(sessionValues);
+		Map<String, Object> result = VisServiceSkillSuggestion.DeleteSkillSuggestion.executeFromTheEndpoint(sessionValues);
 		return result;
 	}
 
@@ -49,7 +49,7 @@ public class VisRestApiSkillSuggestion implements VisOpenApiSkillSuggestion {
 	 */
 	@PostMapping("/search")
 	public Map<String, Object> getSkillSuggestion(@RequestBody Map<String, Object> sessionValues){
-		Map<String, Object> result = VisServiceSkillSuggestion.GetSkillSuggestion.execute(sessionValues);
+		Map<String, Object> result = VisServiceSkillSuggestion.GetSkillSuggestion.executeFromTheEndpoint(sessionValues);
 		return result;
 	}
 

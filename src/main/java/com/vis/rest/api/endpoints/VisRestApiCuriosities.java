@@ -25,7 +25,7 @@ public class VisRestApiCuriosities implements VisOpenApiCuriosities {
 	@GetMapping
 	public Map<String, Object> getCuriosities() {
 		var noInput = CcpOtherConstants.EMPTY_JSON.content;
-		var execute = VisServiceResumeStatistics.GetCuriosities.execute(noInput);
+		var execute = VisServiceResumeStatistics.GetCuriosities.executeFromTheEndpoint(noInput);
 		return execute;
 	}
 }

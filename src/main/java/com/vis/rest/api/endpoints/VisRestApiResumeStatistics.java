@@ -1,5 +1,6 @@
 package com.vis.rest.api.endpoints;
 
+import com.vis.business.statistics.VisBusinessResumeTotals;
 import java.util.Map;
 
 import org.springframework.web.bind.annotation.GetMapping;
@@ -10,7 +11,6 @@ import org.springframework.web.bind.annotation.RestController;
 import com.ccp.constants.CcpOtherConstants;
 import com.vis.business.statistics.VisBusinessResumeStatisticsOfTheRegion;
 import com.vis.rest.open.api.VisOpenApiResumeStatistics;
-import com.vis.services.VisServiceResumeStatistics;
 
 /**
  * REST controller for the statistics of the resumes at path {@code /statistics/resumes}: public, with no session.
@@ -27,7 +27,7 @@ public class VisRestApiResumeStatistics implements VisOpenApiResumeStatistics {
 	@GetMapping("/{ddd}")
 	public Map<String, Object> getResumeStatisticsOfTheRegion(@PathVariable("ddd") Integer ddd) {
 		var json = CcpOtherConstants.EMPTY_JSON.put(VisBusinessResumeStatisticsOfTheRegion.Fields.ddd, ddd);
-		var execute = VisServiceResumeStatistics.GetResumeStatisticsOfTheRegion.execute(json.content);
+		var execute = VisBusinessResumeStatisticsOfTheRegion.INSTANCE.executeFromTheEndpoint(json.content);
 		return execute;
 	}
 
@@ -38,6 +38,6 @@ public class VisRestApiResumeStatistics implements VisOpenApiResumeStatistics {
 	@GetMapping("/totals")
 	public Map<String, Object> getResumeTotals() {
 		var noInput = CcpOtherConstants.EMPTY_JSON.content;
-		var execute = VisServiceResumeStatistics.GetResumeTotals.execute(noInput);
+		var execute = VisBusinessResumeTotals.INSTANCE.executeFromTheEndpoint(noInput);
 		return execute;
 	}}
