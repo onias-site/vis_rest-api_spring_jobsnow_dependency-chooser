@@ -37,14 +37,13 @@ import com.ccp.rest.api.spring.openapi.CcpMissingPathParamsCustomizer;
 import com.ccp.rest.api.spring.servlet.filters.CcpCorsAndMethodsFilter;
 import com.ccp.rest.api.spring.servlet.filters.CcpUnknownRouteFilter;
 import com.ccp.rest.api.spring.servlet.filters.CcpDbCallsLogFilter;
-import com.ccp.rest.api.spring.servlet.filters.CcpPutSessionValuesAndExecuteTaskFilter;
 import org.springframework.core.Ordered;
 import com.ccp.rest.api.spring.servlet.filters.CcpValidEmailFilter;
 import com.ccp.rest.api.utils.CcpRestApiUtils;
 import com.jn.business.errors.JnBusinessSaveApiError;
 import com.jn.json.fields.validation.JnApiOrigins;
-import com.jn.business.session.JnBusinessValidateSession;
 import com.vis.rest.api.endpoints.VisRestApiResume;
+import com.vis.rest.api.filters.VisJobPostingApiKeyOrSessionFilter;
 
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.info.Info;
@@ -207,13 +206,15 @@ public class VisRestApiSpringStarter {
 	}
 	
 	/**
-	 * Validates the session ({@code JnBusinessValidateSession}, which runs the validator seeded by the login) on {@code /resume/*}, {@code /recruiter/*} and {@code /recruiters/*}.
+	 * Validates the session ({@code JnBusinessValidateSession}, which runs the validator seeded by the login) on {@code /resume/*}, {@code /recruiter/*} and {@code /recruiters/*};
+	 * since 2026-12-16 {@code POST /resume/{email}/job-postings} also takes, in place of the session, the API key of
+	 * {@code vis_job_posting_api_key} in the header {@code apiKey} ({@link VisJobPostingApiKeyOrSessionFilter}).
 	 * @return the filter registration
 	 */
 	@Bean
-	public FilterRegistrationBean<CcpPutSessionValuesAndExecuteTaskFilter> validateSessionFilter() {
-		FilterRegistrationBean<CcpPutSessionValuesAndExecuteTaskFilter> filterRegistration = new FilterRegistrationBean<>();
-		CcpPutSessionValuesAndExecuteTaskFilter filter = new CcpPutSessionValuesAndExecuteTaskFilter(JnBusinessValidateSession.INSTANCE);
+	public FilterRegistrationBean<VisJobPostingApiKeyOrSessionFilter> validateSessionFilter() {
+		FilterRegistrationBean<VisJobPostingApiKeyOrSessionFilter> filterRegistration = new FilterRegistrationBean<>();
+		VisJobPostingApiKeyOrSessionFilter filter = VisJobPostingApiKeyOrSessionFilter.INSTANCE;
 		filterRegistration.setFilter(filter);
 		filterRegistration.addUrlPatterns("/resume/*", "/recruiter/*", "/recruiters/*");
 		return filterRegistration;
