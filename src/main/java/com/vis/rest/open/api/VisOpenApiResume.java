@@ -434,7 +434,7 @@ public interface VisOpenApiResume {
 			+ "<b>Query parameters:</b><ul>"
 			+ "<li><b>seniority</b> – Optional, repeatable (seniority=estag&amp;seniority=junior) or separated by commas. The seniorities of "
 			+ "the job posting: estag, junior, pleno, senior, especialista or unknown. Absent (the screen never sends it), the job posting is "
-			+ "for every seniority and goes only to the groups of every seniority; given, it goes to the groups of any of them.</li>"
+			+ "for pleno, senior and especialista; it goes to the groups of any of its seniorities.</li>"
 			+ "<li><b>source</b> – Optional. Where the job posting comes from: rankingsScreen (sent by the screen), endpoint, bot, automation "
 			+ "or none. Absent, endpoint.</li>"
 			+ "</ul>"
