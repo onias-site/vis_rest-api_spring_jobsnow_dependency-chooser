@@ -1,6 +1,7 @@
 package com.vis.rest.open.api;
 
 import java.util.Map;
+import java.util.List;
 
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -438,6 +439,45 @@ public interface VisOpenApiResume {
 	})
 	@PostMapping("/job-postings")
 	Map<String, Object> saveJobPosting(@RequestBody Map<String, Object> sessionValues);
+
+	/**
+	 * Saves a job posting by the engine of /salvarVaga of the support bot.
+	 * @param sessionValues the request body with the values of the session and the text of the job posting
+	 * @param seniority the seniorities of the job posting; none when it is for every seniority
+	 * @return the response body
+	 */
+	@Operation(
+		summary = "Save a job posting by the engine of /salvarVaga",
+		description = "When does it occur? When a job posting is saved by a call (curl, for instance) instead of the command /salvarVaga "
+			+ "of the support bot. "
+			+ "What does it do? Runs the engine of /salvarVaga: saves the text in vis_job_posting, asynchronously; its queue registers "
+			+ "the recruiters of the e-mails of the text, finds its skills and the resumes that best answer it, e-mails those resumes to "
+			+ "the recruiters and publishes the job posting in the groups of technology of its seniorities. The text must have from 100 "
+			+ "to 3400 characters and a way to contact who is responsible for it: a WhatsApp, a link of the site to apply or an e-mail. "
+			+ "The same text, or one with the same skills and the same contact, sent again updates the job posting (the new text replaces "
+			+ "the earlier one). The job posting keeps the SHA-1 of the e-mail of the session: if a report against it is accepted by the "
+			+ "support, the job posting is deleted and the user cannot post for the month (vis_job_posting_locked)."
+			+ "<br/><br/><b>Path variables:</b><ul>"
+			+ "<li><b>email</b> – Required. The logged-in user's e-mail.</li>"
+			+ "</ul>"
+			+ "<b>Query parameters:</b><ul>"
+			+ "<li><b>seniority</b> – Optional, repeatable (seniority=estag&amp;seniority=junior) or separated by commas. The seniorities of "
+			+ "the job posting: estag, junior, pleno, senior, especialista or unknown. Absent, the job posting is for every seniority "
+			+ "and goes only to the groups of every seniority; given, it goes to the groups of any of them.</li>"
+			+ "</ul>"
+			+ "<b>Body:</b><ul>"
+			+ "<li><b>description</b> – Required. The text of the job posting, from 100 to 3400 characters, with its contact.</li>"
+			+ "</ul>"
+	)
+	@ApiResponses({
+		@ApiResponse(content = { @Content(schema = @Schema(example = "{\"postId\": \"-1a2b3c4d5e6f\"}")) }, responseCode = "200", description = "The job posting was received and will be saved in a moment; its id."),
+		@ApiResponse(responseCode = "400", description = "The text does not have from 100 to 3400 characters, or a seniority is not valid."),
+		@ApiResponse(responseCode = "401", description = "No valid login."),
+		@ApiResponse(responseCode = "422", description = "The text has no way to contact who is responsible for the job posting."),
+		@ApiResponse(responseCode = "429", description = "A job posting of the user was found fake this month: they cannot post until the month ends."),
+	})
+	@PostMapping("/job-postings/save-job-posting")
+	Map<String, Object> saveJobPostingByTheEngineOfTheBot(@RequestBody Map<String, Object> sessionValues, @RequestParam(value = "seniority", defaultValue = "") List<String> seniority);
 
 	/**
 	 * Reports a job posting as fake.

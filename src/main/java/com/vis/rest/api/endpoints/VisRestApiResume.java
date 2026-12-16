@@ -5,8 +5,11 @@ import com.vis.business.position.VisBusinessRegisterInterestInThePosition;
 import com.vis.business.resume.VisBusinessCompareTheSkillsWithTheRankedResume;
 import com.vis.business.resume.VisBusinessResumeRankings;
 import com.vis.business.job.posting.VisBusinessJobPostingsOfTheResume;
+import com.vis.business.job.posting.VisBusinessSaveTheJobPostingThroughTheApi;
 import com.vis.business.position.VisBusinessPositionsOfTheResume;
 import java.util.Map;
+import java.util.List;
+import java.util.stream.Collectors;
 
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -207,6 +210,24 @@ public class VisRestApiResume implements VisOpenApiResume{
 	@PostMapping("/job-postings")
 	public Map<String, Object> saveJobPosting(@RequestBody Map<String, Object> sessionValues) {
 		Map<String, Object> result = VisServiceResume.SaveJobPosting.executeFromTheEndpoint(sessionValues);
+		return result;
+	}
+
+	/**
+	 * Saves a job posting by the engine of /salvarVaga of the support bot (since 2026-12-15), for a call by curl: calls the
+	 * business directly (NDOS).
+	 * @param sessionValues the request body with the values of the session and the text of the job posting
+	 * @param seniority the seniorities of the job posting; none when it is for every seniority
+	 * @return the response body
+	 */
+	@PostMapping("/job-postings/save-job-posting")
+	public Map<String, Object> saveJobPostingByTheEngineOfTheBot(@RequestBody Map<String, Object> sessionValues, @RequestParam(value = "seniority", defaultValue = "") List<String> seniority) {
+		CcpJsonRepresentation session = new CcpJsonRepresentation(sessionValues);
+		// a parameter with no value comes as an empty text: only the seniorities typed go on
+		List<String> seniorities = seniority.stream().filter(name -> false == name.isBlank()).collect(Collectors.toList());
+		boolean forEverySeniority = seniorities.isEmpty();
+		CcpJsonRepresentation json = forEverySeniority ? session : session.put(VisBusinessSaveTheJobPostingThroughTheApi.Fields.seniority, seniorities);
+		Map<String, Object> result = VisBusinessSaveTheJobPostingThroughTheApi.INSTANCE.executeFromTheEndpoint(json.content);
 		return result;
 	}
 
