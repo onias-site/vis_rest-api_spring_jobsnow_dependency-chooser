@@ -424,7 +424,8 @@ public interface VisOpenApiResume {
 			+ "the recruiters of the e-mails of the text, tells whether it is of technology (more than one skill), finds its skills and the "
 			+ "resumes that best answer it, e-mails those resumes to the recruiters and publishes the job posting in the groups. The text "
 			+ "must have from 100 to 3400 characters and a way to contact who is responsible for it: a WhatsApp, a link of the site to apply "
-			+ "or an e-mail. The same text, or one with the same skills and the same contact, sent again updates the job posting. The job "
+			+ "or an e-mail; a job posting of the screen of the rankings must have the link, besides any other contact. The same text, or one "
+			+ "with the same skills and the same contact, sent again updates the job posting. The job "
 			+ "posting keeps the SHA-1 of the e-mail of the session: if a report against it is accepted by the support, the job posting is "
 			+ "deleted and the user cannot post for the month (vis_job_posting_locked)."
 			+ "<br/><br/><b>Path variables:</b><ul>"
@@ -445,7 +446,7 @@ public interface VisOpenApiResume {
 		@ApiResponse(content = { @Content(schema = @Schema(example = "{\"postId\": \"-1a2b3c4d5e6f\"}")) }, responseCode = "200", description = "The job posting was received and will be saved in a moment; its id."),
 		@ApiResponse(responseCode = "400", description = "The text does not have from 100 to 3400 characters, or a seniority or the source is not valid."),
 		@ApiResponse(responseCode = "401", description = "No valid login."),
-		@ApiResponse(responseCode = "422", description = "The text has no way to contact who is responsible for the job posting."),
+		@ApiResponse(responseCode = "422", description = "The text has no way to contact who is responsible for the job posting; or, from the screen of the rankings (source=rankingsScreen), it has no link to apply (an e-mail or a WhatsApp alone is not enough: the support checks a report through the link)."),
 		@ApiResponse(responseCode = "429", description = "A job posting of the user was found fake this month: they cannot post until the month ends."),
 	})
 	@PostMapping("/job-postings")
