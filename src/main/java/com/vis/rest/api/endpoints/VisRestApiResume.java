@@ -203,30 +203,24 @@ public class VisRestApiResume implements VisOpenApiResume{
 	}
 
 	/**
-	 * Saves a job posting posted by the user on the screen of the rankings. Delegates to the matching service.
-	 * @param sessionValues the request body with the values of the session and the text of the job posting
-	 * @return the response body
-	 */
-	@PostMapping("/job-postings")
-	public Map<String, Object> saveJobPosting(@RequestBody Map<String, Object> sessionValues) {
-		Map<String, Object> result = VisServiceResume.SaveJobPosting.executeFromTheEndpoint(sessionValues);
-		return result;
-	}
-
-	/**
-	 * Saves a job posting by the engine of /salvarVaga of the support bot (since 2026-12-15), for a call by curl: calls the
+	 * Saves a job posting by the engine of /salvarVaga of the support bot, for the screen of the rankings and for a call by
+	 * curl (since 2026-12-16 the only endpoint that saves a job posting; the screen had its own until then): calls the
 	 * business directly (NDOS).
 	 * @param sessionValues the request body with the values of the session and the text of the job posting
 	 * @param seniority the seniorities of the job posting; none when it is for every seniority
+	 * @param source where the job posting came from; none when it is {@code endpoint}
 	 * @return the response body
 	 */
-	@PostMapping("/job-postings/save-job-posting")
-	public Map<String, Object> saveJobPostingByTheEngineOfTheBot(@RequestBody Map<String, Object> sessionValues, @RequestParam(value = "seniority", defaultValue = "") List<String> seniority) {
+	@PostMapping("/job-postings")
+	public Map<String, Object> saveJobPosting(@RequestBody Map<String, Object> sessionValues, @RequestParam(value = "seniority", defaultValue = "") List<String> seniority,
+			@RequestParam(value = "source", defaultValue = "") String source) {
 		CcpJsonRepresentation session = new CcpJsonRepresentation(sessionValues);
 		// a parameter with no value comes as an empty text: only the seniorities typed go on
 		List<String> seniorities = seniority.stream().filter(name -> false == name.isBlank()).collect(Collectors.toList());
 		boolean forEverySeniority = seniorities.isEmpty();
-		CcpJsonRepresentation json = forEverySeniority ? session : session.put(VisBusinessSaveTheJobPostingThroughTheApi.Fields.seniority, seniorities);
+		CcpJsonRepresentation withTheSeniorities = forEverySeniority ? session : session.put(VisBusinessSaveTheJobPostingThroughTheApi.Fields.seniority, seniorities);
+		boolean noSource = source.isBlank();
+		CcpJsonRepresentation json = noSource ? withTheSeniorities : withTheSeniorities.put(VisBusinessSaveTheJobPostingThroughTheApi.Fields.source, source);
 		Map<String, Object> result = VisBusinessSaveTheJobPostingThroughTheApi.INSTANCE.executeFromTheEndpoint(json.content);
 		return result;
 	}

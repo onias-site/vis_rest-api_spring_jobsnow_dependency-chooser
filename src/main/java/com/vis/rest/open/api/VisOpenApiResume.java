@@ -409,61 +409,33 @@ public interface VisOpenApiResume {
 	Map<String, Object> registerInterestInThePosition(@RequestBody Map<String, Object> sessionValues);
 
 	/**
-	 * Saves a job posting posted by the user on the screen of the rankings.
+	 * Saves a job posting by the engine of /salvarVaga of the support bot, for the screen of the rankings and for a call by curl.
 	 * @param sessionValues the request body with the values of the session and the text of the job posting
+	 * @param seniority the seniorities of the job posting; none when it is for every seniority
+	 * @param source where the job posting came from; none when it is endpoint
 	 * @return the response body
 	 */
 	@Operation(
 		summary = "Post a job posting",
 		description = "When does it occur? When the logged-in user confirms \"Salvar post de vaga\" in \"Como influenciar neste ranking?\" "
-			+ "on the screen \"Rankings deste mês\" (Meus dados). "
-			+ "What does it do? Saves the text in vis_job_posting, almost as the command /salvarVaga of the support bot does: "
-			+ "asynchronously, its queue finds the skills of the text and the resumes that best answer it, which count in the ranking "
-			+ "of the resumes that most receive job postings. The text must have from 100 to 3400 characters and its contact must be "
-			+ "a link (not an e-mail, a WhatsApp or a phone); a text that is only an e-mail registers no recruiter. The job posting keeps "
-			+ "the SHA-1 of the e-mail of who posted it: if a report against it is accepted by the support, the job posting is deleted "
-			+ "and the user cannot post for the month (vis_job_posting_locked)."
-			+ "<br/><br/><b>Path variables:</b><ul>"
-			+ "<li><b>email</b> – Required. The logged-in user's e-mail.</li>"
-			+ "</ul>"
-			+ "<b>Body:</b><ul>"
-			+ "<li><b>description</b> – Required. The text of the job posting, from 100 to 3400 characters, with the link to apply.</li>"
-			+ "</ul>"
-	)
-	@ApiResponses({
-		@ApiResponse(content = { @Content(schema = @Schema(example = "{}")) }, responseCode = "200", description = "The job posting was received and will be saved in a moment."),
-		@ApiResponse(responseCode = "400", description = "The text does not have from 100 to 3400 characters."),
-		@ApiResponse(responseCode = "401", description = "No valid login."),
-		@ApiResponse(responseCode = "422", description = "The contact of the text is not a link."),
-		@ApiResponse(responseCode = "429", description = "A job posting of the user was found fake this month: they cannot post until the month ends."),
-	})
-	@PostMapping("/job-postings")
-	Map<String, Object> saveJobPosting(@RequestBody Map<String, Object> sessionValues);
-
-	/**
-	 * Saves a job posting by the engine of /salvarVaga of the support bot.
-	 * @param sessionValues the request body with the values of the session and the text of the job posting
-	 * @param seniority the seniorities of the job posting; none when it is for every seniority
-	 * @return the response body
-	 */
-	@Operation(
-		summary = "Save a job posting by the engine of /salvarVaga",
-		description = "When does it occur? When a job posting is saved by a call (curl, for instance) instead of the command /salvarVaga "
-			+ "of the support bot. "
+			+ "on the screen \"Rankings deste mês\" (Meus dados), or when a job posting is saved by a call (curl, for instance) instead of "
+			+ "the command /salvarVaga of the support bot (since 2026-12-16 the only endpoint that saves a job posting). "
 			+ "What does it do? Runs the engine of /salvarVaga: saves the text in vis_job_posting, asynchronously; its queue registers "
-			+ "the recruiters of the e-mails of the text, finds its skills and the resumes that best answer it, e-mails those resumes to "
-			+ "the recruiters and publishes the job posting in the groups of technology of its seniorities. The text must have from 100 "
-			+ "to 3400 characters and a way to contact who is responsible for it: a WhatsApp, a link of the site to apply or an e-mail. "
-			+ "The same text, or one with the same skills and the same contact, sent again updates the job posting (the new text replaces "
-			+ "the earlier one). The job posting keeps the SHA-1 of the e-mail of the session: if a report against it is accepted by the "
-			+ "support, the job posting is deleted and the user cannot post for the month (vis_job_posting_locked)."
+			+ "the recruiters of the e-mails of the text, tells whether it is of technology (more than one skill), finds its skills and the "
+			+ "resumes that best answer it, e-mails those resumes to the recruiters and publishes the job posting in the groups. The text "
+			+ "must have from 100 to 3400 characters and a way to contact who is responsible for it: a WhatsApp, a link of the site to apply "
+			+ "or an e-mail. The same text, or one with the same skills and the same contact, sent again updates the job posting. The job "
+			+ "posting keeps the SHA-1 of the e-mail of the session: if a report against it is accepted by the support, the job posting is "
+			+ "deleted and the user cannot post for the month (vis_job_posting_locked)."
 			+ "<br/><br/><b>Path variables:</b><ul>"
 			+ "<li><b>email</b> – Required. The logged-in user's e-mail.</li>"
 			+ "</ul>"
 			+ "<b>Query parameters:</b><ul>"
 			+ "<li><b>seniority</b> – Optional, repeatable (seniority=estag&amp;seniority=junior) or separated by commas. The seniorities of "
-			+ "the job posting: estag, junior, pleno, senior, especialista or unknown. Absent, the job posting is for every seniority "
-			+ "and goes only to the groups of every seniority; given, it goes to the groups of any of them.</li>"
+			+ "the job posting: estag, junior, pleno, senior, especialista or unknown. Absent (the screen never sends it), the job posting is "
+			+ "for every seniority and goes only to the groups of every seniority; given, it goes to the groups of any of them.</li>"
+			+ "<li><b>source</b> – Optional. Where the job posting comes from: rankingsScreen (sent by the screen), endpoint, bot, automation "
+			+ "or none. Absent, endpoint.</li>"
 			+ "</ul>"
 			+ "<b>Body:</b><ul>"
 			+ "<li><b>description</b> – Required. The text of the job posting, from 100 to 3400 characters, with its contact.</li>"
@@ -471,13 +443,14 @@ public interface VisOpenApiResume {
 	)
 	@ApiResponses({
 		@ApiResponse(content = { @Content(schema = @Schema(example = "{\"postId\": \"-1a2b3c4d5e6f\"}")) }, responseCode = "200", description = "The job posting was received and will be saved in a moment; its id."),
-		@ApiResponse(responseCode = "400", description = "The text does not have from 100 to 3400 characters, or a seniority is not valid."),
+		@ApiResponse(responseCode = "400", description = "The text does not have from 100 to 3400 characters, or a seniority or the source is not valid."),
 		@ApiResponse(responseCode = "401", description = "No valid login."),
 		@ApiResponse(responseCode = "422", description = "The text has no way to contact who is responsible for the job posting."),
 		@ApiResponse(responseCode = "429", description = "A job posting of the user was found fake this month: they cannot post until the month ends."),
 	})
-	@PostMapping("/job-postings/save-job-posting")
-	Map<String, Object> saveJobPostingByTheEngineOfTheBot(@RequestBody Map<String, Object> sessionValues, @RequestParam(value = "seniority", defaultValue = "") List<String> seniority);
+	@PostMapping("/job-postings")
+	Map<String, Object> saveJobPosting(@RequestBody Map<String, Object> sessionValues, @RequestParam(value = "seniority", defaultValue = "") List<String> seniority,
+			@RequestParam(value = "source", defaultValue = "") String source);
 
 	/**
 	 * Reports a job posting as fake.
