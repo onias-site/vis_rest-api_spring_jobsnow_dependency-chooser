@@ -208,7 +208,8 @@ public class VisRestApiSpringStarter {
 	/**
 	 * Validates the session ({@code JnBusinessValidateSession}, which runs the validator seeded by the login) on {@code /resume/*}, {@code /recruiter/*} and {@code /recruiters/*};
 	 * since 2026-12-16 {@code POST /resume/{email}/job-postings} also takes, in place of the session, the API key of
-	 * {@code vis_job_posting_api_key} in the header {@code apiKey} ({@link VisJobPostingApiKeyOrSessionFilter}).
+	 * {@code vis_job_posting_api_key} in the header {@code apiKey}, and since 2026-12-17 {@code GET
+	 * /resume/{email}/job-postings/ddd/{ddd}} does too ({@link VisJobPostingApiKeyOrSessionFilter}).
 	 * @return the filter registration
 	 */
 	@Bean

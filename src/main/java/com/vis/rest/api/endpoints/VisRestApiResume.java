@@ -4,6 +4,7 @@ import com.vis.business.resume.VisBusinessSuggestTheClaims;
 import com.vis.business.position.VisBusinessRegisterInterestInThePosition;
 import com.vis.business.resume.VisBusinessCompareTheSkillsWithTheRankedResume;
 import com.vis.business.resume.VisBusinessResumeRankings;
+import com.vis.business.job.posting.VisBusinessJobPostingsOfTheDdd;
 import com.vis.business.job.posting.VisBusinessJobPostingsOfTheResume;
 import com.vis.business.job.posting.VisBusinessSaveTheJobPostingThroughTheApi;
 import com.vis.business.position.VisBusinessPositionsOfTheResume;
@@ -209,19 +210,36 @@ public class VisRestApiResume implements VisOpenApiResume{
 	 * @param sessionValues the request body with the values of the session and the text of the job posting
 	 * @param seniority the seniorities of the job posting; none when it is for every seniority
 	 * @param source where the job posting came from; none when it is {@code endpoint}
+	 * @param ddd the regions of the job posting, 10 alone for the home office; none when not informed
 	 * @return the response body
 	 */
 	@PostMapping("/job-postings")
 	public Map<String, Object> saveJobPosting(@RequestBody Map<String, Object> sessionValues, @RequestParam(value = "seniority", defaultValue = "") List<String> seniority,
-			@RequestParam(value = "source", defaultValue = "") String source) {
+			@RequestParam(value = "source", defaultValue = "") String source, @RequestParam(value = "ddd", defaultValue = "") List<Integer> ddd) {
 		CcpJsonRepresentation session = new CcpJsonRepresentation(sessionValues);
 		// a parameter with no value comes as an empty text: only the seniorities typed go on
 		List<String> seniorities = seniority.stream().filter(name -> false == name.isBlank()).collect(Collectors.toList());
 		boolean forEverySeniority = seniorities.isEmpty();
 		CcpJsonRepresentation withTheSeniorities = forEverySeniority ? session : session.put(VisBusinessSaveTheJobPostingThroughTheApi.Fields.seniority, seniorities);
 		boolean noSource = source.isBlank();
-		CcpJsonRepresentation json = noSource ? withTheSeniorities : withTheSeniorities.put(VisBusinessSaveTheJobPostingThroughTheApi.Fields.source, source);
+		CcpJsonRepresentation withTheSource = noSource ? withTheSeniorities : withTheSeniorities.put(VisBusinessSaveTheJobPostingThroughTheApi.Fields.source, source);
+		CcpJsonRepresentation json = withTheSource.put(VisBusinessSaveTheJobPostingThroughTheApi.Fields.ddd, ddd);
 		Map<String, Object> result = VisBusinessSaveTheJobPostingThroughTheApi.INSTANCE.executeFromTheEndpoint(json.content);
+		return result;
+	}
+
+	/**
+	 * The job postings of a ddd (10 is the home office) saved in the last 24 hours, for the automation that exports them,
+	 * by the API key of the job postings: calls the business directly (NDOS).
+	 * @param sessionValues the request body with the values of the request
+	 * @param ddd the region of the path
+	 * @return the response body
+	 */
+	@GetMapping("/job-postings/ddd/{ddd}")
+	public Map<String, Object> getJobPostingsOfTheDdd(@RequestBody Map<String, Object> sessionValues, @PathVariable("ddd") Integer ddd) {
+		CcpJsonRepresentation session = new CcpJsonRepresentation(sessionValues);
+		CcpJsonRepresentation json = session.put(VisBusinessJobPostingsOfTheDdd.Fields.ddd, ddd);
+		Map<String, Object> result = VisBusinessJobPostingsOfTheDdd.INSTANCE.executeFromTheEndpoint(json.content);
 		return result;
 	}
 

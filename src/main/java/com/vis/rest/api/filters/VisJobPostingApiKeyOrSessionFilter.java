@@ -16,9 +16,10 @@ import jakarta.servlet.http.HttpServletRequest;
 
 /**
  * The validation of the routes of the vis API that need a user (since 2026-12-16): the session of a login
- * ({@link JnBusinessValidateSession}) for every request, except {@code POST /resume/{email}/job-postings} with the header
- * {@code apiKey}, which is validated by the API key instead ({@link VisBusinessValidateTheJobPostingApiKey}), as a robot
- * that saves job postings does, without login. A key sent to any other route is ignored: the route asks for the session.
+ * ({@link JnBusinessValidateSession}) for every request, except {@code POST /resume/{email}/job-postings} and, since
+ * 2026-12-17, {@code GET /resume/{email}/job-postings/ddd/{ddd}} with the header {@code apiKey}, which are validated by the
+ * API key instead ({@link VisBusinessValidateTheJobPostingApiKey}), as a robot that saves or exports job postings does,
+ * without login. A key sent to any other route is ignored: the route asks for the session.
  * Either way the request goes through {@link CcpPutSessionValuesAndExecuteTaskFilter}, which puts the values of the
  * request in the body and answers the refusal of the validation.
  */
@@ -28,14 +29,17 @@ public class VisJobPostingApiKeyOrSessionFilter implements Filter {
 	enum Constants implements CcpJsonFieldName {
 		/** The header of the API key. */
 		apiKey,
-		/** The only method that accepts the API key. */
-		POST,
-		/** The only path that accepts the API key: {@code /resume/{email}/job-postings}. */
-		JOB_POSTINGS_PATH { public String getValue() { return "^/resume/[^/]+/job-postings/?$"; } },
+		/** The method and the path of a request, as the routes that accept the API key are written. */
+		ROUTE { public String getValue() { return "%s %s"; } },
+		/**
+		 * The only routes that accept the API key: {@code POST /resume/{email}/job-postings} and
+		 * {@code GET /resume/{email}/job-postings/ddd/{ddd}}.
+		 */
+		API_KEY_ROUTES { public String getValue() { return "^(POST /resume/[^/]+/job-postings|GET /resume/[^/]+/job-postings/ddd/[0-9]+)/?$"; } },
 	}
 
-	/** The only path that accepts the API key. */
-	private static final Pattern JOB_POSTINGS_PATH = Pattern.compile(Constants.JOB_POSTINGS_PATH.getValue());
+	/** The only routes that accept the API key. */
+	private static final Pattern API_KEY_ROUTES = Pattern.compile(Constants.API_KEY_ROUTES.getValue());
 
 	/** The filter of the session of a login. */
 	private static final CcpPutSessionValuesAndExecuteTaskFilter SESSION_FILTER = new CcpPutSessionValuesAndExecuteTaskFilter(JnBusinessValidateSession.INSTANCE);
@@ -63,13 +67,13 @@ public class VisJobPostingApiKeyOrSessionFilter implements Filter {
 		}
 
 		String method = request.getMethod();
-		String post = Constants.POST.getValue();
-		boolean notPost = false == post.equalsIgnoreCase(method);
 		String path = request.getServletPath();
-		Matcher pathMatcher = JOB_POSTINGS_PATH.matcher(path);
-		boolean notTheJobPostingsPath = false == pathMatcher.matches();
+		String routeTemplate = Constants.ROUTE.getValue();
+		String route = String.format(routeTemplate, method, path);
+		Matcher routeMatcher = API_KEY_ROUTES.matcher(route);
+		boolean notARouteOfTheApiKey = false == routeMatcher.matches();
 
-		if(notPost || notTheJobPostingsPath) {
+		if(notARouteOfTheApiKey) {
 			SESSION_FILTER.doFilter(req, res, chain);
 			return;
 		}

@@ -413,6 +413,7 @@ public interface VisOpenApiResume {
 	 * @param sessionValues the request body with the values of the session and the text of the job posting
 	 * @param seniority the seniorities of the job posting; none when it is for every seniority
 	 * @param source where the job posting came from; none when it is endpoint
+	 * @param ddd the regions of the job posting, 10 alone for the home office; none when not informed
 	 * @return the response body
 	 */
 	@Operation(
@@ -437,6 +438,8 @@ public interface VisOpenApiResume {
 			+ "for pleno, senior and especialista; it goes to the groups of any of its seniorities.</li>"
 			+ "<li><b>source</b> – Optional. Where the job posting comes from: rankingsScreen (sent by the screen), endpoint, bot, automation "
 			+ "or none. Absent, endpoint.</li>"
+			+ "<li><b>ddd</b> – Optional, repeatable or separated by commas. The regions of the job posting, the same values of the resume; "
+			+ "10, always alone, is the home office and puts it in GET /resume/{email}/job-postings/ddd/10. Absent, an empty list.</li>"
 			+ "</ul>"
 			+ "<b>Body:</b><ul>"
 			+ "<li><b>description</b> – Required. The text of the job posting, from 100 to 3400 characters, with its contact.</li>"
@@ -446,12 +449,42 @@ public interface VisOpenApiResume {
 		@ApiResponse(content = { @Content(schema = @Schema(example = "{\"postId\": \"-1a2b3c4d5e6f\"}")) }, responseCode = "200", description = "The job posting was received and will be saved in a moment; its id."),
 		@ApiResponse(responseCode = "400", description = "The text does not have from 100 to 3400 characters, or a seniority or the source is not valid."),
 		@ApiResponse(responseCode = "401", description = "No valid login."),
-		@ApiResponse(responseCode = "422", description = "The text has no way to contact who is responsible for the job posting; or, from the screen of the rankings (source=rankingsScreen), it has no link to apply (an e-mail or a WhatsApp alone is not enough: the support checks a report through the link)."),
+		@ApiResponse(responseCode = "422", description = "A ddd is not valid (the ddd 10 goes alone); or the text has no way to contact who is responsible for the job posting; or, from the screen of the rankings (source=rankingsScreen), it has no link to apply (an e-mail or a WhatsApp alone is not enough: the support checks a report through the link)."),
 		@ApiResponse(responseCode = "429", description = "A job posting of the user was found fake this month: they cannot post until the month ends."),
 	})
 	@PostMapping("/job-postings")
 	Map<String, Object> saveJobPosting(@RequestBody Map<String, Object> sessionValues, @RequestParam(value = "seniority", defaultValue = "") List<String> seniority,
-			@RequestParam(value = "source", defaultValue = "") String source);
+			@RequestParam(value = "source", defaultValue = "") String source, @RequestParam(value = "ddd", defaultValue = "") List<Integer> ddd);
+
+	/**
+	 * The job postings of a ddd (10 is the home office) saved in the last 24 hours.
+	 * @param sessionValues the request body with the values of the request
+	 * @param ddd the region of the path
+	 * @return the response body
+	 */
+	@Operation(
+		summary = "List the job postings of a region saved in the last 24 hours",
+		description = "When does it occur? When an automation exports the home office job postings (ddd 10) to a group of WhatsApp. "
+			+ "What does it do? Answers, read by id with no query, the job postings whose ddd has the one of the path saved in the last 24 "
+			+ "hours: ddd, total and jobPostings, the newest first, each one with id, timestamp (the moment of its saving, in milliseconds) "
+			+ "and description, the text ready to be sent: the links of the other groups as the header, the text of the job posting and the "
+			+ "paragraphs to the recruiters and to the candidates as the footer, in plain text."
+			+ "<br/><br/><b>Path variables:</b><ul>"
+			+ "<li><b>email</b> – Required. The e-mail the API key was issued to, or the logged-in user's e-mail.</li>"
+			+ "<li><b>ddd</b> – Required. The region, one of the values of the resume; 10 is the home office.</li>"
+			+ "</ul>"
+			+ "<b>Headers:</b><ul>"
+			+ "<li><b>apiKey</b> – The API key of the job postings, the same one of POST /resume/{email}/job-postings, in place of the "
+			+ "session of a login.</li>"
+			+ "</ul>"
+	)
+	@ApiResponses({
+		@ApiResponse(responseCode = "200", description = "The job postings of the last 24 hours, possibly none."),
+		@ApiResponse(responseCode = "422", description = "Validation error: the ddd is not one of the accepted values."),
+		@ApiResponse(responseCode = "401", description = "The API key is unknown, expired or of another e-mail, or there is neither key nor valid login."),
+	})
+	@GetMapping("/job-postings/ddd/{ddd}")
+	Map<String, Object> getJobPostingsOfTheDdd(@RequestBody Map<String, Object> sessionValues, @PathVariable("ddd") Integer ddd);
 
 	/**
 	 * Reports a job posting as fake.
